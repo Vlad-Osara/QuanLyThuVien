@@ -1,0 +1,109 @@
+<template>
+  <div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <div class="small text-primary fw-bold text-uppercase">Phân loại học liệu</div>
+        <h3 class="fw-bold mb-0">Quản Lý Thể Loại Sách</h3>
+      </div>
+      <button class="btn lib-btn-primary btn-sm px-3" @click="openCreate">
+        <i class="fa-solid fa-plus me-1"></i> Thêm thể loại mới
+      </button>
+    </div>
+
+    <div class="lib-card p-3 mb-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-6">
+          <input v-model="q" type="text" class="form-control form-control-sm" placeholder="Tìm theo tên hoặc mã thể loại..." @keyup.enter="fetchCategories" />
+        </div>
+        <div class="col-md-2">
+          <button class="btn lib-btn-outline btn-sm" @click="fetchCategories">Tìm kiếm</button>
+        </div>
+        <div class="col-md-4 text-end small text-muted">Tổng: <strong>{{ items.length }}</strong> thể loại</div>
+      </div>
+    </div>
+
+    <div v-if="toastMsg" class="alert alert-success py-2 small">{{ toastMsg }}</div>
+    <div v-if="errorMsg" class="alert alert-danger py-2 small">{{ errorMsg }}</div>
+
+    <div class="lib-card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover lib-table mb-0 small">
+          <thead>
+            <tr>
+              <th>Mã thể loại</th>
+              <th>Tên thể loại</th>
+              <th>Mô tả</th>
+              <th>Số đầu sách</th>
+              <th class="text-end">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="c in items" :key="c.MaTheLoai">
+              <td class="fw-bold">{{ c.MaTheLoai }}</td>
+              <td class="fw-bold text-dark">{{ c.TenTheLoai }}</td>
+              <td>{{ c.MoTa || "—" }}</td>
+              <td><span class="badge bg-primary-subtle text-primary-emphasis">{{ c.SoDauSach }}</span></td>
+              <td class="text-end">
+                <button class="btn btn-light border btn-sm me-1" @click="openEdit(c)">Sửa</button>
+                <button class="btn btn-outline-danger btn-sm" @click="removeCat(c)">Xóa</button>
+              </td>
+            </tr>
+            <tr v-if="items.length === 0">
+              <td colspan="5" class="text-center py-4 text-muted">Không có thể loại nào.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <CategoryFormModal :visible="modalVisible" :category="editingCat" @close="modalVisible = false" @saved="onSaved" />
+  </div>
+</template>
+
+<script setup>
+import { onMounted, ref } from "vue";
+import categoryService from "@/services/category.service";
+import CategoryFormModal from "@/components/CategoryFormModal.vue";
+
+const items = ref([]);
+const q = ref("");
+const modalVisible = ref(false);
+const editingCat = ref(null);
+const toastMsg = ref("");
+const errorMsg = ref("");
+
+async function fetchCategories() {
+  items.value = await categoryService.list({ q: q.value });
+}
+
+function openCreate() {
+  editingCat.value = null;
+  modalVisible.value = true;
+}
+
+function openEdit(c) {
+  editingCat.value = c;
+  modalVisible.value = true;
+}
+
+async function onSaved() {
+  modalVisible.value = false;
+  toastMsg.value = "Lưu thông tin thể loại thành công.";
+  await fetchCategories();
+}
+
+async function removeCat(c) {
+  if (!window.confirm(`Xác nhận xóa thể loại "${c.TenTheLoai}" (${c.MaTheLoai})?`)) return;
+  errorMsg.value = "";
+  toastMsg.value = "";
+  try {
+    const res = await categoryService.remove(c.MaTheLoai);
+    toastMsg.value = res.message;
+    await fetchCategories();
+  } catch (err) {
+    errorMsg.value = err.response?.data?.message || "Không thể xóa thể loại.";
+  }
+}
+
+onMounted(fetchCategories);
+</script>

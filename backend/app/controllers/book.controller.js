@@ -1,0 +1,52 @@
+const MongoDB = require("../utils/mongodb.util");
+const BookService = require("../services/book.service");
+const { ROLES } = require("../utils/constants");
+
+exports.search = async (req, res) => {
+  const service = new BookService(MongoDB.client);
+  const isStaffOrAdmin = req.user && [ROLES.STAFF, ROLES.ADMIN].includes(req.user.role);
+  const wantDeleted = isStaffOrAdmin && req.query.deleted === "true";
+
+  const result = await service.search({
+    q: req.query.q,
+    maTheLoai: req.query.maTheLoai,
+    maNXB: req.query.maNXB,
+    inStockOnly: req.query.inStockOnly,
+    priceRange: req.query.priceRange,
+    deleted: wantDeleted,
+    page: req.query.page,
+    limit: req.query.limit,
+  });
+  return res.json(result);
+};
+
+exports.findOne = async (req, res) => {
+  const service = new BookService(MongoDB.client);
+  const isStaffOrAdmin = req.user && [ROLES.STAFF, ROLES.ADMIN].includes(req.user.role);
+  const book = await service.findByCode(req.params.maSach, isStaffOrAdmin && req.query.includeDeleted === "true");
+  return res.json(book);
+};
+
+exports.create = async (req, res) => {
+  const service = new BookService(MongoDB.client);
+  const book = await service.create(req.body, req.file, req.user.userId);
+  return res.status(201).json(book);
+};
+
+exports.update = async (req, res) => {
+  const service = new BookService(MongoDB.client);
+  const book = await service.update(req.params.maSach, req.body, req.file, req.user.userId);
+  return res.json(book);
+};
+
+exports.softDelete = async (req, res) => {
+  const service = new BookService(MongoDB.client);
+  const result = await service.softDelete(req.params.maSach, req.user.userId);
+  return res.json(result);
+};
+
+exports.restore = async (req, res) => {
+  const service = new BookService(MongoDB.client);
+  const book = await service.restore(req.params.maSach, req.user.userId);
+  return res.json({ message: "Khôi phục đầu sách thành công.", book });
+};
