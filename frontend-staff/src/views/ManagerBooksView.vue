@@ -126,6 +126,16 @@
       @close="modalVisible = false"
       @saved="onSaved"
     />
+    <ConfirmModal
+      :visible="confirmState.visible"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :confirm-text="confirmState.confirmText"
+      :variant="confirmState.variant"
+      :loading="confirmState.loading"
+      @confirm="handleConfirm"
+      @cancel="confirmState.visible = false"
+    />
   </div>
 </template>
 
@@ -135,6 +145,7 @@ import bookService from "@/services/book.service";
 import publisherService from "@/services/publisher.service";
 import categoryService from "@/services/category.service";
 import BookFormModal from "@/components/BookFormModal.vue";
+import ConfirmModal from "@/components/ConfirmModal.vue";
 
 const books = ref([]);
 const publishers = ref([]);
@@ -144,6 +155,26 @@ const modalVisible = ref(false);
 const editingBook = ref(null);
 const toastMsg = ref("");
 const errorMsg = ref("");
+const confirmState = reactive({
+  visible: false,
+  title: "",
+  message: "",
+  confirmText: "Xác nhận",
+  variant: "danger",
+  loading: false,
+  onConfirm: null,
+});
+
+async function handleConfirm() {
+  if (!confirmState.onConfirm) return;
+  confirmState.loading = true;
+  try {
+    await confirmState.onConfirm();
+  } finally {
+    confirmState.loading = false;
+    confirmState.visible = false;
+  }
+}
 
 const filters = reactive({ q: "", maTheLoai: "" });
 const overview = reactive({ totalTitles: 0, totalCopies: 0 });
@@ -199,17 +230,23 @@ async function onSaved() {
 }
 
 // Xác nhận rồi gửi yêu cầu xóa mềm sách đang chọn và tải lại danh sách.
-async function softDelete(b) {
-  if (!window.confirm(`Xác nhận xóa mềm đầu sách "${b.TenSach}" (${b.MaSach})?`)) return;
-  errorMsg.value = "";
-  toastMsg.value = "";
-  try {
-    const res = await bookService.softDelete(b.MaSach);
-    toastMsg.value = res.message;
-    await fetchBooks(pagination.page);
-  } catch (err) {
-    errorMsg.value = err.response?.data?.message || "Không thể xóa sách.";
-  }
+function softDelete(b) {
+  confirmState.title = "Xóa mềm đầu sách";
+  confirmState.message = `Bạn có chắc chắn muốn xóa mềm đầu sách "${b.TenSach}" (${b.MaSach})?`;
+  confirmState.confirmText = "Xóa mềm";
+  confirmState.variant = "danger";
+  confirmState.onConfirm = async () => {
+    errorMsg.value = "";
+    toastMsg.value = "";
+    try {
+      const res = await bookService.softDelete(b.MaSach);
+      toastMsg.value = res.message;
+      await fetchBooks(pagination.page);
+    } catch (err) {
+      errorMsg.value = err.response?.data?.message || "Không thể xóa sách.";
+    }
+  };
+  confirmState.visible = true;
 }
 
 // Khôi phục sách đã xóa mềm. Dùng trong ManagerBooksView.

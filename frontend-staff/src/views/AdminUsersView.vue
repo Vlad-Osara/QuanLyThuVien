@@ -251,6 +251,17 @@
         </div>
       </div>
     </div>
+
+    <ConfirmModal
+      :visible="confirmState.visible"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :confirm-text="confirmState.confirmText"
+      :variant="confirmState.variant"
+      :loading="confirmState.loading"
+      @confirm="handleConfirm"
+      @cancel="confirmState.visible = false"
+    />
   </div>
 </template>
 
@@ -258,6 +269,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useAuthStore } from "@/stores/auth.store";
 import userAdminService from "@/services/user-admin.service";
+import ConfirmModal from "@/components/ConfirmModal.vue";
 
 const authStore = useAuthStore();
 const users = ref([]);
@@ -266,6 +278,26 @@ const q = ref("");
 const toastMsg = ref("");
 const errorMsg = ref("");
 const modalError = ref("");
+const confirmState = reactive({
+  visible: false,
+  title: "",
+  message: "",
+  confirmText: "Xác nhận",
+  variant: "danger",
+  loading: false,
+  onConfirm: null,
+});
+
+async function handleConfirm() {
+  if (!confirmState.onConfirm) return;
+  confirmState.loading = true;
+  try {
+    await confirmState.onConfirm();
+  } finally {
+    confirmState.loading = false;
+    confirmState.visible = false;
+  }
+}
 
 const counts = reactive({ all: 0, blacklist: 0, locked: 0, deleted: 0 });
 const pagination = reactive({ page: 1, totalPages: 1 });
@@ -352,31 +384,43 @@ async function submitUnblacklist() {
 }
 
 // Đánh dấu xóa mềm tài khoản đích. Dùng trong AdminUsersView.
-async function softDeleteUser(u) {
-  if (!window.confirm(`Xác nhận xóa mềm tài khoản ${u.HoTen} (${u.MaTaiKhoan})?`)) return;
-  errorMsg.value = "";
-  toastMsg.value = "";
-  try {
-    const res = await userAdminService.softDeleteUser(u.MaTaiKhoan);
-    toastMsg.value = res.message;
-    await fetchUsers(pagination.page);
-  } catch (err) {
-    errorMsg.value = err.response?.data?.message || "Không thể xóa mềm tài khoản.";
-  }
+function softDeleteUser(u) {
+  confirmState.title = "Xóa mềm tài khoản";
+  confirmState.message = `Bạn có chắc chắn muốn xóa mềm tài khoản ${u.HoTen} (${u.MaTaiKhoan})?`;
+  confirmState.confirmText = "Xóa mềm";
+  confirmState.variant = "danger";
+  confirmState.onConfirm = async () => {
+    errorMsg.value = "";
+    toastMsg.value = "";
+    try {
+      const res = await userAdminService.softDeleteUser(u.MaTaiKhoan);
+      toastMsg.value = res.message;
+      await fetchUsers(pagination.page);
+    } catch (err) {
+      errorMsg.value = err.response?.data?.message || "Không thể xóa mềm tài khoản.";
+    }
+  };
+  confirmState.visible = true;
 }
 
 // Phục hồi tài khoản đã xóa mềm theo mã. Dùng trong AdminUsersView.
-async function restoreUser(u) {
-  if (!window.confirm(`Khôi phục tài khoản ${u.HoTen} (${u.MaTaiKhoan}) về trạng thái Khóa?`)) return;
-  errorMsg.value = "";
-  toastMsg.value = "";
-  try {
-    const res = await userAdminService.restoreUser(u.MaTaiKhoan);
-    toastMsg.value = res.message;
-    await fetchUsers(pagination.page);
-  } catch (err) {
-    errorMsg.value = err.response?.data?.message || "Không thể khôi phục tài khoản.";
-  }
+function restoreUser(u) {
+  confirmState.title = "Khôi phục tài khoản";
+  confirmState.message = `Khôi phục tài khoản ${u.HoTen} (${u.MaTaiKhoan}) về trạng thái Khóa?`;
+  confirmState.confirmText = "Khôi phục";
+  confirmState.variant = "primary";
+  confirmState.onConfirm = async () => {
+    errorMsg.value = "";
+    toastMsg.value = "";
+    try {
+      const res = await userAdminService.restoreUser(u.MaTaiKhoan);
+      toastMsg.value = res.message;
+      await fetchUsers(pagination.page);
+    } catch (err) {
+      errorMsg.value = err.response?.data?.message || "Không thể khôi phục tài khoản.";
+    }
+  };
+  confirmState.visible = true;
 }
 
 // Đổi mã vai trò tài khoản thành nhãn hiển thị. Dùng trong AdminUsersView.

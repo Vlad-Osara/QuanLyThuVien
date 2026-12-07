@@ -14,7 +14,18 @@
           <div class="modal-body p-4">
             <div v-if="isEdit" class="mb-3">
               <label class="form-label small fw-semibold">Mã thể loại</label>
-              <input :value="category.MaTheLoai" type="text" class="form-control bg-light" disabled />
+              <div style="cursor: not-allowed;">
+                <input
+                  :value="category.MaTheLoai"
+                  type="text"
+                  class="form-control bg-light text-muted"
+                  disabled
+                  readonly
+                  tabindex="-1"
+                  style="pointer-events: none; user-select: none;"
+                />
+              </div>
+              <div class="form-text">Mã thể loại không thể thay đổi.</div>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Tên thể loại *</label>

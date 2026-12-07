@@ -6,6 +6,7 @@ const {
   BORROW_STATUS,
   ACTIVE_BORROW_STATUSES,
   VIOLATION_TYPES,
+  PAYMENT_STATUS,
   AUDIT_CATEGORIES,
   BUSINESS_RULES,
 } = require("../utils/constants");
@@ -22,8 +23,9 @@ class BorrowService {
     this.db = client.db();
     this.borrowCol = this.db.collection(COLLECTIONS.THEODOIMUONSACH);
     this.bookCol = this.db.collection(COLLECTIONS.SACH);
-    this.readerCol = this.db.collection(COLLECTIONS.DOCGIA);
+        this.readerCol = this.db.collection(COLLECTIONS.DOCGIA);
     this.staffCol = this.db.collection(COLLECTIONS.NHANVIEN);
+    this.violationCol = this.db.collection(COLLECTIONS.VIPHAM);
     this.violationService = new ViolationService(client);
     this.notifyService = new NotificationService(client);
     this.auditService = new AuditLogService(client);
@@ -96,6 +98,17 @@ class BorrowService {
       throw new ApiError(
         403,
         "Tài khoản đang nằm trong Danh sách đen do vượt quá điểm tiêu cực. Vui lòng thanh toán vi phạm và liên hệ quản trị viên."
+      );
+    }
+
+    const unpaidViolationCount = await this.violationCol.countDocuments({
+      MaDocGia: maDocGia,
+      TrangThaiThanhToan: PAYMENT_STATUS.CHUA_THANH_TOAN,
+    });
+    if (unpaidViolationCount > 0) {
+      throw new ApiError(
+        403,
+        "Bạn đang có khoản vi phạm chưa thanh toán. Vui lòng thanh toán trước khi đăng ký mượn sách."
       );
     }
 
@@ -450,6 +463,20 @@ class BorrowService {
         throw new ApiError(
           409,
           "Tài khoản độc giả không ở trạng thái Hoạt động (đã bị khóa hoặc vào danh sách đen)."
+        );
+      }
+
+      const unpaidViolationCount = await this.violationCol.countDocuments(
+        {
+          MaDocGia: borrow.MaDocGia,
+          TrangThaiThanhToan: PAYMENT_STATUS.CHUA_THANH_TOAN,
+        },
+        opts
+      );
+      if (unpaidViolationCount > 0) {
+        throw new ApiError(
+          409,
+          "Độc giả đang có khoản vi phạm chưa thanh toán, không thể duyệt phiếu mượn."
         );
       }
 

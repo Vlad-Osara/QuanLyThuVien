@@ -58,13 +58,24 @@
     </div>
 
     <CategoryFormModal :visible="modalVisible" :category="editingCat" @close="modalVisible = false" @saved="onSaved" />
+    <ConfirmModal
+      :visible="confirmState.visible"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :confirm-text="confirmState.confirmText"
+      :variant="confirmState.variant"
+      :loading="confirmState.loading"
+      @confirm="handleConfirm"
+      @cancel="confirmState.visible = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import categoryService from "@/services/category.service";
 import CategoryFormModal from "@/components/CategoryFormModal.vue";
+import ConfirmModal from "@/components/ConfirmModal.vue";
 
 const items = ref([]);
 const q = ref("");
@@ -72,6 +83,26 @@ const modalVisible = ref(false);
 const editingCat = ref(null);
 const toastMsg = ref("");
 const errorMsg = ref("");
+const confirmState = reactive({
+  visible: false,
+  title: "",
+  message: "",
+  confirmText: "Xác nhận",
+  variant: "danger",
+  loading: false,
+  onConfirm: null,
+});
+
+async function handleConfirm() {
+  if (!confirmState.onConfirm) return;
+  confirmState.loading = true;
+  try {
+    await confirmState.onConfirm();
+  } finally {
+    confirmState.loading = false;
+    confirmState.visible = false;
+  }
+}
 
 // Tải danh sách thể loại để hiển thị và làm mới sau thao tác. Dùng trong ManagerCategoriesView.
 async function fetchCategories() {
@@ -98,17 +129,23 @@ async function onSaved() {
 }
 
 // Yêu cầu xóa thể loại đã chọn sau khi xác nhận. Dùng trong ManagerCategoriesView.
-async function removeCat(c) {
-  if (!window.confirm(`Xác nhận xóa thể loại "${c.TenTheLoai}" (${c.MaTheLoai})?`)) return;
-  errorMsg.value = "";
-  toastMsg.value = "";
-  try {
-    const res = await categoryService.remove(c.MaTheLoai);
-    toastMsg.value = res.message;
-    await fetchCategories();
-  } catch (err) {
-    errorMsg.value = err.response?.data?.message || "Không thể xóa thể loại.";
-  }
+function removeCat(c) {
+  confirmState.title = "Xóa thể loại";
+  confirmState.message = `Bạn có chắc chắn muốn xóa thể loại "${c.TenTheLoai}" (${c.MaTheLoai})?`;
+  confirmState.confirmText = "Xóa thể loại";
+  confirmState.variant = "danger";
+  confirmState.onConfirm = async () => {
+    errorMsg.value = "";
+    toastMsg.value = "";
+    try {
+      const res = await categoryService.remove(c.MaTheLoai);
+      toastMsg.value = res.message;
+      await fetchCategories();
+    } catch (err) {
+      errorMsg.value = err.response?.data?.message || "Không thể xóa thể loại.";
+    }
+  };
+  confirmState.visible = true;
 }
 
 // Khởi tạo màn hình khi Vue mount component. Tải danh sách thể loại để hiển thị và làm mới sau thao tác.

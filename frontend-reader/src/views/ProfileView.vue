@@ -259,6 +259,17 @@
         </div>
       </div>
     </div>
+
+    <ConfirmModal
+      :visible="confirmState.visible"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :confirm-text="confirmState.confirmText"
+      :variant="confirmState.variant"
+      :loading="confirmState.loading"
+      @confirm="handleConfirm"
+      @cancel="confirmState.visible = false"
+    />
   </div>
 </template>
 
@@ -267,6 +278,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useAuthStore } from "@/stores/auth.store";
 import profileService from "@/services/profile.service";
 import borrowService from "@/services/borrow.service";
+import ConfirmModal from "@/components/ConfirmModal.vue";
 
 const authStore = useAuthStore();
 const profile = ref(authStore.user);
@@ -275,6 +287,26 @@ const savingProfile = ref(false);
 const profileErr = ref("");
 const profileMsg = ref("");
 const selectedFile = ref(null);
+const confirmState = reactive({
+  visible: false,
+  title: "",
+  message: "",
+  confirmText: "Xác nhận",
+  variant: "warning",
+  loading: false,
+  onConfirm: null,
+});
+
+async function handleConfirm() {
+  if (!confirmState.onConfirm) return;
+  confirmState.loading = true;
+  try {
+    await confirmState.onConfirm();
+  } finally {
+    confirmState.loading = false;
+    confirmState.visible = false;
+  }
+}
 
 const activeTab = ref("active");
 const borrows = ref([]);
@@ -403,17 +435,23 @@ function switchTab(tab) {
 }
 
 // Yêu cầu hủy phiếu mượn được chọn. Dùng trong ProfileView.
-async function cancelBorrow(b) {
-  if (!window.confirm(`Xác nhận hủy yêu cầu mượn "${b.TenSach}" (${b.MaPhieuMuon})?`)) return;
-  borrowMsg.value = "";
-  borrowErr.value = "";
-  try {
-    const res = await borrowService.cancel(b.MaPhieuMuon);
-    borrowMsg.value = res.message;
-    await fetchBorrows();
-  } catch (err) {
-    borrowErr.value = err.response?.data?.message || "Không thể hủy phiếu mượn.";
-  }
+function cancelBorrow(b) {
+  confirmState.title = "Hủy yêu cầu mượn sách";
+  confirmState.message = `Bạn có chắc chắn muốn hủy yêu cầu mượn "${b.TenSach}" (${b.MaPhieuMuon})?`;
+  confirmState.confirmText = "Hủy phiếu";
+  confirmState.variant = "warning";
+  confirmState.onConfirm = async () => {
+    borrowMsg.value = "";
+    borrowErr.value = "";
+    try {
+      const res = await borrowService.cancel(b.MaPhieuMuon);
+      borrowMsg.value = res.message;
+      await fetchBorrows();
+    } catch (err) {
+      borrowErr.value = err.response?.data?.message || "Không thể hủy phiếu mượn.";
+    }
+  };
+  confirmState.visible = true;
 }
 
 // Yêu cầu gia hạn phiếu mượn được chọn. Dùng trong ProfileView.

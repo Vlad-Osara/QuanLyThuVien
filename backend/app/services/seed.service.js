@@ -5,6 +5,17 @@ const { generateCode } = require("../utils/code-generator.util");
 
 // Tạo chỉ mục tìm kiếm, ràng buộc duy nhất và TTL khi server.js chuẩn bị MongoDB.
 async function ensureIndexes(db) {
+  const viphamCol = db.collection(COLLECTIONS.VIPHAM);
+  try {
+    const existingIndexes = await viphamCol.indexes();
+    const orderCodeIdx = existingIndexes.find((idx) => idx.name === "OrderCode_1");
+    if (orderCodeIdx && !orderCodeIdx.partialFilterExpression) {
+      await viphamCol.dropIndex("OrderCode_1");
+    }
+  } catch {
+    // Collection chưa tồn tại khi khởi chạy lần đầu; createIndex bên dưới sẽ tự tạo.
+  }
+
   await Promise.all([
     // TTL index tự động xóa JWT thu hồi và mã OTP hết hạn
     db.collection(COLLECTIONS.JWTREVOCATIONS).createIndex({ ExpireAt: 1 }, { expireAfterSeconds: 0 }),
@@ -28,7 +39,10 @@ async function ensureIndexes(db) {
     db.collection(COLLECTIONS.THONGBAO).createIndex({ MaNguoiNhan: 1, DaDoc: 1, ThoiGian: -1 }),
     db.collection(COLLECTIONS.YEUCAUNHANVIEN).createIndex({ MaHoSo: 1 }, { unique: true }),
     db.collection(COLLECTIONS.VIPHAM).createIndex({ MaViPham: 1 }, { unique: true }),
-    db.collection(COLLECTIONS.VIPHAM).createIndex({ OrderCode: 1 }, { unique: true, sparse: true }),
+    db.collection(COLLECTIONS.VIPHAM).createIndex(
+      { OrderCode: 1 },
+      { unique: true, partialFilterExpression: { OrderCode: { $gt: 0 } } }
+    ),
   ]);
 }
 

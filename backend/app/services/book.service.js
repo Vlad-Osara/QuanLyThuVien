@@ -5,7 +5,7 @@ const {
   AUDIT_CATEGORIES,
 } = require("../utils/constants");
 const { generateCode } = require("../utils/code-generator.util");
-const { uploadImageBuffer } = require("../utils/cloudinary.util");
+const { uploadImageBuffer, deleteImageByUrl } = require("../utils/cloudinary.util");
 const AuditLogService = require("./audit-log.service");
 
 // Tập trung xử lý nghiệp vụ và dữ liệu về danh mục sách. Được dùng bởi book.controller.js.
@@ -286,6 +286,10 @@ class BookService {
       },
       { returnDocument: "after" }
     );
+
+    if (file && file.buffer && existing.HinhAnh && existing.HinhAnh !== hinhAnh) {
+      await deleteImageByUrl(existing.HinhAnh);
+    }
 
     await this.auditService.log({
       hanhDong: "Cập nhật thông tin sách",

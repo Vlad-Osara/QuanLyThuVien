@@ -73,13 +73,24 @@
     </div>
 
     <PublisherFormModal :visible="modalVisible" :publisher="editingPub" @close="modalVisible = false" @saved="onSaved" />
+    <ConfirmModal
+      :visible="confirmState.visible"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :confirm-text="confirmState.confirmText"
+      :variant="confirmState.variant"
+      :loading="confirmState.loading"
+      @confirm="handleConfirm"
+      @cancel="confirmState.visible = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import publisherService from "@/services/publisher.service";
 import PublisherFormModal from "@/components/PublisherFormModal.vue";
+import ConfirmModal from "@/components/ConfirmModal.vue";
 
 const items = ref([]);
 const q = ref("");
@@ -88,6 +99,26 @@ const modalVisible = ref(false);
 const editingPub = ref(null);
 const toastMsg = ref("");
 const errorMsg = ref("");
+const confirmState = reactive({
+  visible: false,
+  title: "",
+  message: "",
+  confirmText: "Xác nhận",
+  variant: "danger",
+  loading: false,
+  onConfirm: null,
+});
+
+async function handleConfirm() {
+  if (!confirmState.onConfirm) return;
+  confirmState.loading = true;
+  try {
+    await confirmState.onConfirm();
+  } finally {
+    confirmState.loading = false;
+    confirmState.visible = false;
+  }
+}
 
 // Tải danh sách nhà xuất bản theo trạng thái đang chọn. Dùng trong ManagerPublishersView.
 async function fetchPublishers() {
@@ -120,17 +151,23 @@ async function onSaved() {
 }
 
 // Xác nhận rồi gửi yêu cầu xóa mềm nhà xuất bản đang chọn và tải lại danh sách.
-async function softDelete(p) {
-  if (!window.confirm(`Xác nhận xóa mềm nhà xuất bản "${p.TenNXB}" (${p.MaNXB})?`)) return;
-  errorMsg.value = "";
-  toastMsg.value = "";
-  try {
-    const res = await publisherService.softDelete(p.MaNXB);
-    toastMsg.value = res.message;
-    await fetchPublishers();
-  } catch (err) {
-    errorMsg.value = err.response?.data?.message || "Không thể xóa nhà xuất bản.";
-  }
+function softDelete(p) {
+  confirmState.title = "Xóa mềm nhà xuất bản";
+  confirmState.message = `Bạn có chắc chắn muốn xóa mềm nhà xuất bản "${p.TenNXB}" (${p.MaNXB})?`;
+  confirmState.confirmText = "Xóa mềm";
+  confirmState.variant = "danger";
+  confirmState.onConfirm = async () => {
+    errorMsg.value = "";
+    toastMsg.value = "";
+    try {
+      const res = await publisherService.softDelete(p.MaNXB);
+      toastMsg.value = res.message;
+      await fetchPublishers();
+    } catch (err) {
+      errorMsg.value = err.response?.data?.message || "Không thể xóa nhà xuất bản.";
+    }
+  };
+  confirmState.visible = true;
 }
 
 // Khôi phục nhà xuất bản đã xóa mềm. Dùng trong ManagerPublishersView.

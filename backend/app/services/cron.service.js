@@ -8,6 +8,7 @@ const {
   BUSINESS_RULES,
 } = require("../utils/constants");
 const { endOfDayAfterDays, addDays } = require("../utils/code-generator.util");
+const { deleteImageByUrl } = require("../utils/cloudinary.util");
 const ViolationService = require("./violation.service");
 const AuditLogService = require("./audit-log.service");
 
@@ -93,6 +94,7 @@ async function purgeSoftDeletedRecords(client) {
 
   for (const reader of expiredReaders) {
     await db.collection(COLLECTIONS.DOCGIA).deleteOne({ MaDocGia: reader.MaDocGia });
+    if (reader.AnhDaiDien) await deleteImageByUrl(reader.AnhDaiDien);
     await auditService.log({
       hanhDong: "Xóa vĩnh viễn độc giả",
       chiTiet: `Hệ thống tự động xóa vĩnh viễn tài khoản độc giả ${reader.MaDocGia} (${reader.Email}) sau 180 ngày xóa mềm.`,
@@ -108,6 +110,7 @@ async function purgeSoftDeletedRecords(client) {
 
   for (const staff of expiredStaff) {
     await db.collection(COLLECTIONS.NHANVIEN).deleteOne({ MaNV: staff.MaNV });
+    if (staff.AnhDaiDien) await deleteImageByUrl(staff.AnhDaiDien);
     await auditService.log({
       hanhDong: "Xóa vĩnh viễn nhân viên",
       chiTiet: `Hệ thống tự động xóa vĩnh viễn tài khoản nhân viên ${staff.MaNV} (${staff.Email}) sau 180 ngày xóa mềm.`,
@@ -125,6 +128,7 @@ async function purgeSoftDeletedRecords(client) {
 
   for (const book of expiredBooks) {
     await db.collection(COLLECTIONS.SACH).deleteOne({ MaSach: book.MaSach });
+    if (book.HinhAnh) await deleteImageByUrl(book.HinhAnh);
     await auditService.log({
       hanhDong: "Xóa vĩnh viễn sách",
       chiTiet: `Hệ thống tự động xóa vĩnh viễn đầu sách ${book.MaSach} (${book.TenSach}) sau 30 ngày xóa mềm.`,

@@ -1,7 +1,7 @@
 const bcrypt = require("bcryptjs");
 const ApiError = require("../api-error");
 const { COLLECTIONS, ROLES, AUDIT_CATEGORIES } = require("../utils/constants");
-const { uploadImageBuffer } = require("../utils/cloudinary.util");
+const { uploadImageBuffer, deleteImageByUrl } = require("../utils/cloudinary.util");
 const { sanitizeReader, sanitizeStaff } = require("./auth.service");
 const AuditLogService = require("./audit-log.service");
 
@@ -28,6 +28,11 @@ class ProfileService {
   // Cập nhật thông tin hồ sơ và ảnh đại diện nếu có. Được gọi từ profile.controller.js.
   async updateProfile(authUser, payload, file) {
     const now = new Date();
+    const removeAvatar =
+      payload.removeAvatar === true ||
+      payload.removeAvatar === "true" ||
+      payload.AnhDaiDien === null ||
+      payload.AnhDaiDien === "";
     let newAvatarUrl = null;
     if (file && file.buffer) {
       const folder = authUser.role === ROLES.USER ? "quanlythuvien/readers" : "quanlythuvien/staff";
@@ -81,7 +86,11 @@ class ProfileService {
         Phai: phai,
         UpdatedAt: now,
       };
-      if (newAvatarUrl) updates.AnhDaiDien = newAvatarUrl;
+      if (newAvatarUrl) {
+        updates.AnhDaiDien = newAvatarUrl;
+      } else if (removeAvatar) {
+        updates.AnhDaiDien = null;
+      }
 
       if (wantsPasswordChange) {
         if (!reader.MatKhau && reader.GoogleId) {
@@ -105,6 +114,14 @@ class ProfileService {
         { $set: updates },
         { returnDocument: "after" }
       );
+
+      if (
+        reader.AnhDaiDien &&
+        (newAvatarUrl || removeAvatar) &&
+        reader.AnhDaiDien !== updates.AnhDaiDien
+      ) {
+        await deleteImageByUrl(reader.AnhDaiDien);
+      }
 
       await this.auditService.log({
         hanhDong: "Cập nhật hồ sơ độc giả",
@@ -144,7 +161,11 @@ class ProfileService {
       SoDienThoai: soDienThoai,
       UpdatedAt: now,
     };
-    if (newAvatarUrl) updates.AnhDaiDien = newAvatarUrl;
+    if (newAvatarUrl) {
+      updates.AnhDaiDien = newAvatarUrl;
+    } else if (removeAvatar) {
+      updates.AnhDaiDien = null;
+    }
 
     if (wantsPasswordChange) {
       if (!currentPassword || !newPassword) {
@@ -165,6 +186,14 @@ class ProfileService {
       { $set: updates },
       { returnDocument: "after" }
     );
+
+    if (
+      staff.AnhDaiDien &&
+      (newAvatarUrl || removeAvatar) &&
+      staff.AnhDaiDien !== updates.AnhDaiDien
+    ) {
+      await deleteImageByUrl(staff.AnhDaiDien);
+    }
 
     await this.auditService.log({
       hanhDong: "Cập nhật hồ sơ nhân viên",

@@ -96,7 +96,6 @@ class ViolationService {
       SoTien: soTien,
       TrangThaiThanhToan: trangThaiThanhToan,
       NgayViPham: now,
-      OrderCode: null,
       PaymentLinkId: null,
       MaGiaoDich: null,
       NgayThanhToan: null,

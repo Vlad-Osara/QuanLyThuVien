@@ -51,7 +51,47 @@ async function uploadImageBuffer(buffer, folder = "quanlythuvien", mimetype = "i
   });
 }
 
+// Trích xuất public_id từ URL Cloudinary để phục vụ xóa ảnh cũ.
+function extractPublicIdFromUrl(imageUrl) {
+  if (!imageUrl || typeof imageUrl !== "string") return null;
+  if (!imageUrl.includes("res.cloudinary.com") || !imageUrl.includes("/upload/")) {
+    return null;
+  }
+
+  const afterUpload = imageUrl.split("/upload/")[1]?.split("?")[0];
+  if (!afterUpload) return null;
+
+  const segments = afterUpload.split("/").filter(Boolean);
+  const versionIndex = segments.findIndex((seg) => /^v\d+$/.test(seg));
+  const publicIdSegments = versionIndex >= 0 ? segments.slice(versionIndex + 1) : segments;
+  if (!publicIdSegments.length) return null;
+
+  const joined = publicIdSegments.join("/").replace(/\.[^/.]+$/, "");
+  try {
+    return decodeURIComponent(joined);
+  } catch {
+    return joined;
+  }
+}
+
+// Xóa ảnh cũ trên Cloudinary theo URL. Lỗi xóa không làm gián đoạn nghiệp vụ chính.
+async function deleteImageByUrl(imageUrl) {
+  if (!isCloudinaryConfigured() || !imageUrl) return false;
+  const publicId = extractPublicIdFromUrl(imageUrl);
+  if (!publicId) return false;
+
+  try {
+    await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
+    return true;
+  } catch (err) {
+    console.warn(`[CLOUDINARY] Không thể xóa ảnh cũ (${publicId}):`, err.message);
+    return false;
+  }
+}
+
 module.exports = {
   isCloudinaryConfigured,
   uploadImageBuffer,
+  extractPublicIdFromUrl,
+  deleteImageByUrl,
 };
