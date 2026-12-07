@@ -1,9 +1,13 @@
 <!-- Màn hình Profile được Vue Router hiển thị tại /profile. -->
 <template>
   <div>
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div
+      class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"
+    >
       <div>
-        <div class="small text-primary fw-bold text-uppercase">Tài khoản độc giả</div>
+        <div class="small text-primary fw-bold text-uppercase">
+          Tài khoản độc giả
+        </div>
         <h3 class="fw-bold mb-0">Hồ sơ cá nhân &amp; Phiếu mượn</h3>
       </div>
       <router-link to="/" class="btn lib-btn-outline btn-sm">
@@ -12,7 +16,7 @@
     </div>
 
     <div class="row g-4">
-      <!-- Thẻ thông tin độc giả (Hình 48) -->
+      <!-- Thẻ thông tin độc giả -->
       <div class="col-lg-4">
         <div class="lib-card p-4 text-center mb-4">
           <div class="mb-3 position-relative d-inline-block">
@@ -27,7 +31,11 @@
             <div
               v-else
               class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold fs-2"
-              style="width: 96px; height: 96px; background: linear-gradient(135deg, #0b2247, #2563eb);"
+              style="
+                width: 96px;
+                height: 96px;
+                background: linear-gradient(135deg, #0b2247, #2563eb);
+              "
             >
               {{ initials }}
             </div>
@@ -50,10 +58,18 @@
             </span>
           </div>
 
-          <div class="text-start small border-top pt-3 d-flex flex-column gap-2">
+          <div
+            class="text-start small border-top pt-3 d-flex flex-column gap-2"
+          >
             <div class="d-flex justify-content-between">
               <span class="text-muted">Số điểm tiêu cực:</span>
-              <strong :class="(profile?.DiemTieuCuc || 0) > 3 ? 'text-danger' : 'text-primary'">
+              <strong
+                :class="
+                  (profile?.DiemTieuCuc || 0) > 3
+                    ? 'text-danger'
+                    : 'text-primary'
+                "
+              >
                 {{ profile?.DiemTieuCuc || 0 }} / 3
               </strong>
             </div>
@@ -71,125 +87,227 @@
             </div>
             <div class="d-flex justify-content-between">
               <span class="text-muted">Địa chỉ:</span>
-              <strong class="text-end">{{ profile?.DiaChi || "Chưa cập nhật" }}</strong>
+              <strong class="text-end">{{
+                profile?.DiaChi || "Chưa cập nhật"
+              }}</strong>
             </div>
           </div>
 
-          <button class="btn lib-btn-outline btn-sm w-100 mt-3" @click="showEditForm = !showEditForm">
+          <button
+            class="btn lib-btn-outline btn-sm w-100 mt-3"
+            @click="showEditForm = !showEditForm"
+          >
             <i class="fa-solid fa-pen-to-square me-1"></i>
-            {{ showEditForm ? "Đóng chỉnh sửa hồ sơ" : "Chỉnh sửa hồ sơ & mật khẩu" }}
+            {{
+              showEditForm
+                ? "Đóng chỉnh sửa hồ sơ"
+                : "Chỉnh sửa hồ sơ & mật khẩu"
+            }}
           </button>
         </div>
 
         <!-- Form chỉnh sửa hồ sơ -->
         <div v-if="showEditForm" class="lib-card p-4">
-          <h6 class="fw-bold text-primary-emphasis mb-3">Cập nhật thông tin cá nhân</h6>
+          <h6 class="fw-bold text-primary-emphasis mb-3">
+            Cập nhật thông tin cá nhân
+          </h6>
           <form @submit.prevent="saveProfile">
             <div class="mb-2">
-              <label class="form-label small fw-semibold">Họ và tên đệm *</label>
-              <input v-model="editForm.HoLot" type="text" class="form-control form-control-sm" required />
+              <label class="form-label small fw-semibold"
+                >Họ và tên đệm *</label
+              >
+              <input
+                v-model="editForm.HoLot"
+                type="text"
+                class="form-control form-control-sm"
+                required
+              />
             </div>
             <div class="mb-2">
               <label class="form-label small fw-semibold">Tên *</label>
-              <input v-model="editForm.Ten" type="text" class="form-control form-control-sm" required />
+              <input
+                v-model="editForm.Ten"
+                type="text"
+                class="form-control form-control-sm"
+                required
+              />
             </div>
             <div class="mb-2">
               <label class="form-label small fw-semibold">Số điện thoại</label>
-              <input v-model="editForm.DienThoai" type="text" class="form-control form-control-sm" />
+              <input
+                v-model="editForm.DienThoai"
+                type="text"
+                class="form-control form-control-sm"
+              />
             </div>
             <div class="mb-2">
               <label class="form-label small fw-semibold">Ngày sinh</label>
-              <input v-model="editForm.NgaySinh" type="date" class="form-control form-control-sm" />
+              <input
+                v-model="editForm.NgaySinh"
+                type="date"
+                class="form-control form-control-sm"
+              />
             </div>
             <div class="mb-2">
               <label class="form-label small fw-semibold">Giới tính</label>
-              <select v-model="editForm.Phai" class="form-select form-select-sm">
+              <select
+                v-model="editForm.Phai"
+                class="form-select form-select-sm"
+              >
                 <option :value="true">Nam</option>
                 <option :value="false">Nữ</option>
               </select>
             </div>
             <div class="mb-2">
               <label class="form-label small fw-semibold">Địa chỉ</label>
-              <input v-model="editForm.DiaChi" type="text" class="form-control form-control-sm" />
+              <input
+                v-model="editForm.DiaChi"
+                type="text"
+                class="form-control form-control-sm"
+              />
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Ảnh đại diện (JPG/PNG/WebP)</label>
-              <input type="file" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm" @change="onFileChange" />
+              <label class="form-label small fw-semibold"
+                >Ảnh đại diện (JPG/PNG/WebP)</label
+              >
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="form-control form-control-sm"
+                @change="onFileChange"
+              />
             </div>
 
-            <!-- Ẩn mục đổi mật khẩu nếu tài khoản đăng nhập bằng Google (Bảng 6 - nhánh 1b) -->
+            <!-- Ẩn mục đổi mật khẩu nếu tài khoản đăng nhập bằng Google -->
             <template v-if="profile?.CoMatKhau">
               <hr />
-              <div class="small fw-bold text-muted mb-2">Đổi mật khẩu (bỏ trống nếu không đổi)</div>
-              <div class="mb-2">
-                <label class="form-label small">Mật khẩu hiện tại</label>
-                <input v-model="editForm.MatKhauHienTai" type="password" class="form-control form-control-sm" />
+              <div class="small fw-bold text-muted mb-2">
+                Đổi mật khẩu (bỏ trống nếu không đổi)
               </div>
               <div class="mb-2">
-                <label class="form-label small">Mật khẩu mới (tối thiểu 8 ký tự)</label>
-                <input v-model="editForm.MatKhauMoi" type="password" class="form-control form-control-sm" />
+                <label class="form-label small">Mật khẩu hiện tại</label>
+                <input
+                  v-model="editForm.MatKhauHienTai"
+                  type="password"
+                  class="form-control form-control-sm"
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label small"
+                  >Mật khẩu mới (tối thiểu 8 ký tự)</label
+                >
+                <input
+                  v-model="editForm.MatKhauMoi"
+                  type="password"
+                  class="form-control form-control-sm"
+                />
               </div>
               <div class="mb-3">
                 <label class="form-label small">Xác nhận mật khẩu mới</label>
-                <input v-model="editForm.XacNhanMatKhau" type="password" class="form-control form-control-sm" />
+                <input
+                  v-model="editForm.XacNhanMatKhau"
+                  type="password"
+                  class="form-control form-control-sm"
+                />
               </div>
             </template>
 
-            <div v-if="profileErr" class="alert alert-danger py-2 small">{{ profileErr }}</div>
-            <div v-if="profileMsg" class="alert alert-success py-2 small">{{ profileMsg }}</div>
+            <div v-if="profileErr" class="alert alert-danger py-2 small">
+              {{ profileErr }}
+            </div>
+            <div v-if="profileMsg" class="alert alert-success py-2 small">
+              {{ profileMsg }}
+            </div>
 
-            <button type="submit" class="btn lib-btn-primary btn-sm w-100" :disabled="savingProfile">
-              <i v-if="savingProfile" class="fa-solid fa-spinner fa-spin me-1"></i>
+            <button
+              type="submit"
+              class="btn lib-btn-primary btn-sm w-100"
+              :disabled="savingProfile"
+            >
+              <i
+                v-if="savingProfile"
+                class="fa-solid fa-spinner fa-spin me-1"
+              ></i>
               Lưu thay đổi
             </button>
           </form>
         </div>
       </div>
 
-      <!-- Cột phải: Sách đang mượn & lịch sử (Hình 48-50) -->
+      <!-- Cột phải: Sách đang mượn & lịch sử-->
       <div class="col-lg-8">
         <div class="lib-card p-4">
-          <div class="small text-primary fw-bold text-uppercase">Hoạt động thư viện</div>
+          <div class="small text-primary fw-bold text-uppercase">
+            Hoạt động thư viện
+          </div>
           <h5 class="fw-bold mb-1">Sách đang mượn và lịch sử</h5>
-          <p class="small text-muted mb-3">Theo dõi yêu cầu chờ duyệt, lịch hẹn nhận/trả sách và các giao dịch trước đây.</p>
+          <p class="small text-muted mb-3">
+            Theo dõi yêu cầu chờ duyệt, lịch hẹn nhận/trả sách và các giao dịch
+            trước đây.
+          </p>
 
           <!-- Tabs -->
           <div class="d-flex flex-wrap gap-2 mb-3">
             <button
               class="btn btn-sm px-3"
-              :class="activeTab === 'active' ? 'lib-btn-primary' : 'btn-light border'"
+              :class="
+                activeTab === 'active' ? 'lib-btn-primary' : 'btn-light border'
+              "
               @click="switchTab('active')"
             >
               <i class="fa-solid fa-book-open me-1"></i>
-              Đang mượn <span class="badge bg-white text-primary ms-1">{{ counts.dangMuon }}</span>
+              Đang mượn
+              <span class="badge bg-white text-primary ms-1">{{
+                counts.dangMuon
+              }}</span>
             </button>
             <button
               class="btn btn-sm px-3"
-              :class="activeTab === 'pending' ? 'lib-btn-primary' : 'btn-light border'"
+              :class="
+                activeTab === 'pending' ? 'lib-btn-primary' : 'btn-light border'
+              "
               @click="switchTab('pending')"
             >
               <i class="fa-regular fa-clock me-1"></i>
-              Chờ duyệt / Chờ nhận <span class="badge bg-white text-primary ms-1">{{ counts.pending }}</span>
+              Chờ duyệt / Chờ nhận
+              <span class="badge bg-white text-primary ms-1">{{
+                counts.pending
+              }}</span>
             </button>
             <button
               class="btn btn-sm px-3"
-              :class="activeTab === 'history' ? 'lib-btn-primary' : 'btn-light border'"
+              :class="
+                activeTab === 'history' ? 'lib-btn-primary' : 'btn-light border'
+              "
               @click="switchTab('history')"
             >
               <i class="fa-solid fa-clock-rotate-left me-1"></i>
-              Lịch sử <span class="badge bg-white text-primary ms-1">{{ counts.history }}</span>
+              Lịch sử
+              <span class="badge bg-white text-primary ms-1">{{
+                counts.history
+              }}</span>
             </button>
           </div>
 
-          <div v-if="borrowMsg" class="alert alert-success py-2 small">{{ borrowMsg }}</div>
-          <div v-if="borrowErr" class="alert alert-danger py-2 small">{{ borrowErr }}</div>
-
-          <div v-if="loadingBorrows" class="text-center py-4 text-primary">
-            <i class="fa-solid fa-spinner fa-spin me-2"></i>Đang tải danh sách phiếu mượn...
+          <div v-if="borrowMsg" class="alert alert-success py-2 small">
+            {{ borrowMsg }}
+          </div>
+          <div v-if="borrowErr" class="alert alert-danger py-2 small">
+            {{ borrowErr }}
           </div>
 
-          <div v-else-if="borrows.length === 0" class="text-center py-5 text-muted border rounded-3 bg-light">
-            <i class="fa-regular fa-folder-open fa-2x mb-2 text-primary opacity-50"></i>
+          <div v-if="loadingBorrows" class="text-center py-4 text-primary">
+            <i class="fa-solid fa-spinner fa-spin me-2"></i>Đang tải danh sách
+            phiếu mượn...
+          </div>
+
+          <div
+            v-else-if="borrows.length === 0"
+            class="text-center py-5 text-muted border rounded-3 bg-light"
+          >
+            <i
+              class="fa-regular fa-folder-open fa-2x mb-2 text-primary opacity-50"
+            ></i>
             <div>Không có phiếu mượn nào trong mục này.</div>
           </div>
 
@@ -209,7 +327,7 @@
                 <tr v-for="b in borrows" :key="b.MaPhieuMuon">
                   <td>
                     <div class="fw-bold text-dark">{{ b.TenSach }}</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">
+                    <div class="text-muted" style="font-size: 0.75rem">
                       {{ b.MaPhieuMuon }} • {{ b.MaSach }}
                     </div>
                   </td>
@@ -218,12 +336,22 @@
                     <div v-else>{{ formatDate(b.NgayDangKy) }}</div>
                   </td>
                   <td>
-                    <div v-if="b.TrangThai === 'ChoNhan' && b.HanNhan" class="text-primary fw-semibold">
+                    <div
+                      v-if="b.TrangThai === 'ChoNhan' && b.HanNhan"
+                      class="text-primary fw-semibold"
+                    >
                       Nhận trước: {{ formatDate(b.HanNhan) }}
                     </div>
-                    <div v-else-if="b.NgayHenTra" :class="isOverdue(b) ? 'text-danger fw-bold' : ''">
+                    <div
+                      v-else-if="b.NgayHenTra"
+                      :class="isOverdue(b) ? 'text-danger fw-bold' : ''"
+                    >
                       {{ formatDate(b.NgayHenTra) }}
-                      <div v-if="b.SoLanGiaHan > 0" class="text-info" style="font-size: 0.72rem;">
+                      <div
+                        v-if="b.SoLanGiaHan > 0"
+                        class="text-info"
+                        style="font-size: 0.72rem"
+                      >
                         (Đã gia hạn {{ b.SoLanGiaHan }} lần)
                       </div>
                     </div>
@@ -237,7 +365,9 @@
                   <td>{{ b.GhiChu || "—" }}</td>
                   <td class="text-end">
                     <button
-                      v-if="b.TrangThai === 'ChoDuyet' || b.TrangThai === 'ChoNhan'"
+                      v-if="
+                        b.TrangThai === 'ChoDuyet' || b.TrangThai === 'ChoNhan'
+                      "
                       class="btn btn-outline-danger btn-sm"
                       @click="cancelBorrow(b)"
                     >
@@ -248,7 +378,8 @@
                       class="btn lib-btn-outline btn-sm"
                       @click="extendBorrow(b)"
                     >
-                      <i class="fa-solid fa-calendar-plus me-1"></i> Gia hạn +7 ngày
+                      <i class="fa-solid fa-calendar-plus me-1"></i> Gia hạn +7
+                      ngày
                     </button>
                     <span v-else class="text-muted">—</span>
                   </td>
@@ -329,7 +460,9 @@ const editForm = reactive({
 
 // Lấy họ tên để hiển thị thông tin người dùng. Dùng trong ProfileView.
 const fullName = computed(() =>
-  profile.value ? `${profile.value.HoLot || ""} ${profile.value.Ten || ""}`.trim() : ""
+  profile.value
+    ? `${profile.value.HoLot || ""} ${profile.value.Ten || ""}`.trim()
+    : "",
 );
 
 // Lấy chữ viết tắt để hiển thị ảnh đại diện mặc định. Dùng trong ProfileView.
@@ -346,7 +479,9 @@ function syncEditForm(p) {
   editForm.HoLot = p.HoLot || "";
   editForm.Ten = p.Ten || "";
   editForm.DienThoai = p.DienThoai || "";
-  editForm.NgaySinh = p.NgaySinh ? new Date(p.NgaySinh).toISOString().slice(0, 10) : "";
+  editForm.NgaySinh = p.NgaySinh
+    ? new Date(p.NgaySinh).toISOString().slice(0, 10)
+    : "";
   editForm.Phai = p.Phai !== false;
   editForm.DiaChi = p.DiaChi || "";
   editForm.MatKhauHienTai = "";
@@ -404,7 +539,8 @@ async function saveProfile() {
     selectedFile.value = null;
     profileMsg.value = res.message;
   } catch (err) {
-    profileErr.value = err.response?.data?.message || "Không thể cập nhật hồ sơ.";
+    profileErr.value =
+      err.response?.data?.message || "Không thể cập nhật hồ sơ.";
   } finally {
     savingProfile.value = false;
   }
@@ -414,7 +550,10 @@ async function saveProfile() {
 async function fetchBorrows() {
   loadingBorrows.value = true;
   try {
-    const res = await borrowService.getMyBorrows({ group: activeTab.value, limit: 30 });
+    const res = await borrowService.getMyBorrows({
+      group: activeTab.value,
+      limit: 30,
+    });
     borrows.value = res.items || [];
     if (res.counts) {
       counts.dangMuon = res.counts.dangMuon || 0;
@@ -448,7 +587,8 @@ function cancelBorrow(b) {
       borrowMsg.value = res.message;
       await fetchBorrows();
     } catch (err) {
-      borrowErr.value = err.response?.data?.message || "Không thể hủy phiếu mượn.";
+      borrowErr.value =
+        err.response?.data?.message || "Không thể hủy phiếu mượn.";
     }
   };
   confirmState.visible = true;
@@ -463,7 +603,8 @@ async function extendBorrow(b) {
     borrowMsg.value = res.message;
     await fetchBorrows();
   } catch (err) {
-    borrowErr.value = err.response?.data?.message || "Không thể gia hạn phiếu mượn.";
+    borrowErr.value =
+      err.response?.data?.message || "Không thể gia hạn phiếu mượn.";
   }
 }
 
@@ -479,7 +620,11 @@ function canExtend(b) {
 
 // Kiểm tra phiếu có đang mượn và đã qua hạn trả hay không. Dùng trong ProfileView.
 function isOverdue(b) {
-  return b.TrangThai === "DangMuon" && b.NgayHenTra && new Date() > new Date(b.NgayHenTra);
+  return (
+    b.TrangThai === "DangMuon" &&
+    b.NgayHenTra &&
+    new Date() > new Date(b.NgayHenTra)
+  );
 }
 
 // Đổi mã trạng thái thành nhãn hiển thị. Dùng trong ProfileView.

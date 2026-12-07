@@ -5,7 +5,7 @@
     <h3 class="fw-bold mb-4">Thông Tin Tài Khoản</h3>
 
     <div class="row g-4">
-      <!-- Card bên trái (Hình 27, 41) -->
+      <!-- Card bên trái -->
       <div class="col-lg-4">
         <div class="lib-card p-4 text-center">
           <img
@@ -19,18 +19,29 @@
           <div
             v-else
             class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold fs-2 mb-3"
-            style="width: 96px; height: 96px; background: linear-gradient(135deg, #0b2247, #2563eb);"
+            style="
+              width: 96px;
+              height: 96px;
+              background: linear-gradient(135deg, #0b2247, #2563eb);
+            "
           >
             {{ initials }}
           </div>
           <h5 class="fw-bold mb-1">{{ profile?.HoTen }}</h5>
-          <span class="badge bg-primary-subtle text-primary-emphasis mb-2">Mã nhân viên: {{ profile?.MaNV }}</span>
+          <span class="badge bg-primary-subtle text-primary-emphasis mb-2"
+            >Mã nhân viên: {{ profile?.MaNV }}</span
+          >
           <div class="mb-3">
-            <span class="badge" :class="profile?.ChucVu === 'ADMIN' ? 'bg-danger' : 'bg-primary'">
+            <span
+              class="badge"
+              :class="profile?.ChucVu === 'ADMIN' ? 'bg-danger' : 'bg-primary'"
+            >
               {{ profile?.ChucVu === "ADMIN" ? "QUẢN TRỊ VIÊN" : "THỦ THƯ" }}
             </span>
           </div>
-          <div class="text-start small border-top pt-3 d-flex flex-column gap-2">
+          <div
+            class="text-start small border-top pt-3 d-flex flex-column gap-2"
+          >
             <div class="d-flex justify-content-between">
               <span class="text-muted">Email:</span>
               <strong>{{ profile?.Email }}</strong>
@@ -47,64 +58,118 @@
         </div>
       </div>
 
-      <!-- Card bên phải: Cập nhật thông tin cơ bản (ẩn ngày sinh & giới tính theo Bảng 6) -->
+      <!-- Card bên phải: Cập nhật thông tin cơ bản (ẩn ngày sinh & giới tính) -->
       <div class="col-lg-8">
         <div class="lib-card p-4">
-          <div class="small text-primary fw-bold text-uppercase">Tài khoản nhân viên</div>
+          <div class="small text-primary fw-bold text-uppercase">
+            Tài khoản nhân viên
+          </div>
           <h5 class="fw-bold mb-1">Thông tin cơ bản</h5>
           <p class="small text-muted mb-3">
-            Bạn có thể tự cập nhật họ tên, số điện thoại, địa chỉ, ảnh đại diện và đổi mật khẩu. Mã nhân viên và chức vụ được quản lý riêng.
+            Bạn có thể tự cập nhật họ tên, số điện thoại, địa chỉ, ảnh đại diện
+            và đổi mật khẩu. Mã nhân viên và chức vụ được quản lý riêng.
           </p>
 
           <form @submit.prevent="saveProfile">
             <div class="row g-3 mb-3">
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Mã nhân viên</label>
-                <input :value="profile?.MaNV" class="form-control bg-light" disabled />
+                <input
+                  :value="profile?.MaNV"
+                  class="form-control bg-light"
+                  disabled
+                />
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Chức vụ</label>
-                <input :value="profile?.ChucVu === 'ADMIN' ? 'Quản trị viên' : 'Thủ thư'" class="form-control bg-light" disabled />
+                <input
+                  :value="
+                    profile?.ChucVu === 'ADMIN' ? 'Quản trị viên' : 'Thủ thư'
+                  "
+                  class="form-control bg-light"
+                  disabled
+                />
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Họ và tên *</label>
-                <input v-model="form.HoTen" type="text" class="form-control" required />
+                <input
+                  v-model="form.HoTen"
+                  type="text"
+                  class="form-control"
+                  required
+                />
               </div>
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Số điện thoại *</label>
-                <input v-model="form.SoDienThoai" type="text" class="form-control" required />
+                <label class="form-label small fw-semibold"
+                  >Số điện thoại *</label
+                >
+                <input
+                  v-model="form.SoDienThoai"
+                  type="text"
+                  class="form-control"
+                  required
+                />
               </div>
               <div class="col-12">
                 <label class="form-label small fw-semibold">Địa chỉ</label>
                 <input v-model="form.DiaChi" type="text" class="form-control" />
               </div>
               <div class="col-12">
-                <label class="form-label small fw-semibold">Ảnh đại diện mới (JPG, PNG, WebP)</label>
-                <input type="file" accept="image/jpeg,image/png,image/webp" class="form-control" @change="onFile" />
+                <label class="form-label small fw-semibold"
+                  >Ảnh đại diện mới (JPG, PNG, WebP)</label
+                >
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="form-control"
+                  @change="onFile"
+                />
               </div>
             </div>
 
             <hr />
-            <div class="small fw-bold text-muted mb-2">Đổi mật khẩu (bỏ trống nếu không đổi)</div>
+            <div class="small fw-bold text-muted mb-2">
+              Đổi mật khẩu (bỏ trống nếu không đổi)
+            </div>
             <div class="row g-3 mb-3">
               <div class="col-md-4">
                 <label class="form-label small">Mật khẩu hiện tại</label>
-                <input v-model="form.MatKhauHienTai" type="password" class="form-control" />
+                <input
+                  v-model="form.MatKhauHienTai"
+                  type="password"
+                  class="form-control"
+                />
               </div>
               <div class="col-md-4">
                 <label class="form-label small">Mật khẩu mới</label>
-                <input v-model="form.MatKhauMoi" type="password" class="form-control" />
+                <input
+                  v-model="form.MatKhauMoi"
+                  type="password"
+                  class="form-control"
+                />
               </div>
               <div class="col-md-4">
                 <label class="form-label small">Xác nhận mật khẩu mới</label>
-                <input v-model="form.XacNhanMatKhau" type="password" class="form-control" />
+                <input
+                  v-model="form.XacNhanMatKhau"
+                  type="password"
+                  class="form-control"
+                />
               </div>
             </div>
 
-            <div v-if="errorMsg" class="alert alert-danger py-2 small">{{ errorMsg }}</div>
-            <div v-if="successMsg" class="alert alert-success py-2 small">{{ successMsg }}</div>
+            <div v-if="errorMsg" class="alert alert-danger py-2 small">
+              {{ errorMsg }}
+            </div>
+            <div v-if="successMsg" class="alert alert-success py-2 small">
+              {{ successMsg }}
+            </div>
 
-            <button type="submit" class="btn lib-btn-primary px-4" :disabled="saving">
+            <button
+              type="submit"
+              class="btn lib-btn-primary px-4"
+              :disabled="saving"
+            >
               <i v-if="saving" class="fa-solid fa-spinner fa-spin me-1"></i>
               Lưu thay đổi
             </button>

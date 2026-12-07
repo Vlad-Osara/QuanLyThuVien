@@ -1,26 +1,35 @@
 <!-- Màn hình Home được Vue Router hiển thị. -->
 <template>
   <div>
-    <!-- Hero Banner (Tone xanh dương, tham khảo Hình 42) -->
+    <!-- Hero Banner -->
     <section class="lib-hero mb-4">
       <div class="row align-items-center g-4">
         <div class="col-lg-8">
-          <span class="badge bg-info text-dark fw-bold px-3 py-2 rounded-pill mb-3">
-            <i class="fa-solid fa-graduation-cap me-1"></i> THƯ VIỆN ĐẠI HỌC CẦN THƠ
+          <span
+            class="badge bg-info text-dark fw-bold px-3 py-2 rounded-pill mb-3"
+          >
+            <i class="fa-solid fa-graduation-cap me-1"></i> THƯ VIỆN ĐẠI HỌC CẦN
+            THƠ
           </span>
           <h1 class="display-6 fw-bold mb-2">
             Nguồn học liệu <span class="text-info">phong phú bậc nhất</span>
           </h1>
           <p class="lead fs-6 text-light opacity-75 mb-4">
-            Hệ thống quản lý ấn bản học thuật, giáo trình chuẩn hóa và tư liệu nghiên cứu. Tra cứu tồn kho theo thời gian thực và đăng ký mượn sách trực tuyến nhanh chóng.
+            Hệ thống quản lý ấn bản học thuật, giáo trình chuẩn hóa và tư liệu
+            nghiên cứu. Tra cứu tồn kho theo thời gian thực và đăng ký mượn sách
+            trực tuyến nhanh chóng.
           </p>
           <div class="d-flex flex-wrap gap-3">
             <div class="lib-hero-stat">
-              <div class="fs-4 fw-bold text-info">{{ overview.totalTitles }}</div>
+              <div class="fs-4 fw-bold text-info">
+                {{ overview.totalTitles }}
+              </div>
               <div class="small text-light opacity-75">ĐẦU SÁCH</div>
             </div>
             <div class="lib-hero-stat">
-              <div class="fs-4 fw-bold text-info">{{ overview.availableTitles }}</div>
+              <div class="fs-4 fw-bold text-info">
+                {{ overview.availableTitles }}
+              </div>
               <div class="small text-light opacity-75">SẴN SÀNG MƯỢN</div>
             </div>
             <div class="lib-hero-stat">
@@ -30,11 +39,21 @@
           </div>
         </div>
         <div class="col-lg-4 d-none d-lg-flex justify-content-end">
-          <div class="p-4 rounded-4 text-center" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(191,219,254,0.25);">
+          <div
+            class="p-4 rounded-4 text-center"
+            style="
+              background: rgba(255, 255, 255, 0.08);
+              border: 1px solid rgba(191, 219, 254, 0.25);
+            "
+          >
             <i class="fa-solid fa-books fa-4x text-info mb-2"></i>
-            <i class="fa-solid fa-book-bookmark fa-4x text-info mb-3 d-block"></i>
+            <i
+              class="fa-solid fa-book-bookmark fa-4x text-info mb-3 d-block"
+            ></i>
             <div class="fw-semibold">Tra cứu &amp; Mượn trực tuyến</div>
-            <div class="small text-light opacity-75">Mở cửa phục vụ Thứ 2 – Thứ 7</div>
+            <div class="small text-light opacity-75">
+              Mở cửa phục vụ Thứ 2 – Thứ 7
+            </div>
           </div>
         </div>
       </div>
@@ -64,29 +83,45 @@
       </form>
     </div>
 
-    <div v-if="toastMsg" class="alert alert-success alert-dismissible fade show shadow-sm">
+    <div
+      v-if="toastMsg"
+      class="alert alert-success alert-dismissible fade show shadow-sm"
+    >
       <i class="fa-solid fa-circle-check me-2"></i>{{ toastMsg }}
       <button type="button" class="btn-close" @click="toastMsg = ''"></button>
     </div>
 
     <div class="row g-4">
-      <!-- Sidebar bộ lọc (Hình 43-44) -->
+      <!-- Sidebar bộ lọc -->
       <aside class="col-lg-3">
         <div class="lib-card p-3">
-          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <div
+            class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom"
+          >
             <span class="fw-bold text-primary-emphasis">
               <i class="fa-solid fa-sliders me-1 text-primary"></i> Lọc sách
             </span>
-            <button class="btn btn-link btn-sm p-0 text-decoration-none" @click="resetFilters">
+            <button
+              class="btn btn-link btn-sm p-0 text-decoration-none"
+              @click="resetFilters"
+            >
               Đặt lại
             </button>
           </div>
 
           <div class="mb-3">
             <label class="form-label small fw-semibold">Nhà xuất bản</label>
-            <select v-model="filters.maNXB" class="form-select form-select-sm" @change="applyFilters">
+            <select
+              v-model="filters.maNXB"
+              class="form-select form-select-sm"
+              @change="applyFilters"
+            >
               <option value="">Tất cả NXB</option>
-              <option v-for="pub in publishers" :key="pub.MaNXB" :value="pub.MaNXB">
+              <option
+                v-for="pub in publishers"
+                :key="pub.MaNXB"
+                :value="pub.MaNXB"
+              >
                 {{ pub.TenNXB }}
               </option>
             </select>
@@ -94,9 +129,17 @@
 
           <div class="mb-3">
             <label class="form-label small fw-semibold">Thể loại</label>
-            <select v-model="filters.maTheLoai" class="form-select form-select-sm" @change="applyFilters">
+            <select
+              v-model="filters.maTheLoai"
+              class="form-select form-select-sm"
+              @change="applyFilters"
+            >
               <option value="">Tất cả thể loại</option>
-              <option v-for="cat in categories" :key="cat.MaTheLoai" :value="cat.MaTheLoai">
+              <option
+                v-for="cat in categories"
+                :key="cat.MaTheLoai"
+                :value="cat.MaTheLoai"
+              >
                 {{ cat.TenTheLoai }}
               </option>
             </select>
@@ -104,7 +147,11 @@
 
           <div class="mb-3">
             <label class="form-label small fw-semibold">Khoảng giá</label>
-            <select v-model="filters.priceRange" class="form-select form-select-sm" @change="applyFilters">
+            <select
+              v-model="filters.priceRange"
+              class="form-select form-select-sm"
+              @change="applyFilters"
+            >
               <option value="">Tất cả mức giá</option>
               <option value="lt50">Dưới 50.000 đ</option>
               <option value="50to100">50.000 đ – 100.000 đ</option>
@@ -120,23 +167,34 @@
               type="checkbox"
               @change="applyFilters"
             />
-            <label for="inStockCheck" class="form-check-label small fw-semibold">
+            <label
+              for="inStockCheck"
+              class="form-check-label small fw-semibold"
+            >
               Chỉ sách còn trong kho
             </label>
           </div>
         </div>
       </aside>
 
-      <!-- Danh sách sách (tối đa 10 đầu sách / trang theo đặc tả Bảng 10) -->
+      <!-- Danh sách sách (tối đa 12 đầu sách / trang) -->
       <section class="col-lg-9">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"
+        >
           <div>
-            <div class="small text-primary fw-bold text-uppercase">Danh mục sách</div>
+            <div class="small text-primary fw-bold text-uppercase">
+              Danh mục sách
+            </div>
             <div class="small text-muted">
-              Hiển thị <strong>{{ books.length }}</strong> trên tổng số <strong>{{ pagination.total }}</strong> đầu sách
+              Hiển thị <strong>{{ books.length }}</strong> trên tổng số
+              <strong>{{ pagination.total }}</strong> đầu sách
             </div>
           </div>
-          <button class="btn btn-light border btn-sm" @click="fetchBooks(pagination.page)">
+          <button
+            class="btn btn-light border btn-sm"
+            @click="fetchBooks(pagination.page)"
+          >
             <i class="fa-solid fa-rotate-right me-1"></i> Làm mới
           </button>
         </div>
@@ -146,14 +204,25 @@
           <div>Đang tải danh mục sách...</div>
         </div>
 
-        <div v-else-if="books.length === 0" class="lib-card p-5 text-center text-muted">
-          <i class="fa-regular fa-folder-open fa-3x mb-2 text-primary opacity-50"></i>
+        <div
+          v-else-if="books.length === 0"
+          class="lib-card p-5 text-center text-muted"
+        >
+          <i
+            class="fa-regular fa-folder-open fa-3x mb-2 text-primary opacity-50"
+          ></i>
           <div class="fw-semibold">Không tìm thấy đầu sách phù hợp.</div>
-          <button class="btn lib-btn-outline btn-sm mt-3" @click="resetFilters">Xóa bộ lọc</button>
+          <button class="btn lib-btn-outline btn-sm mt-3" @click="resetFilters">
+            Xóa bộ lọc
+          </button>
         </div>
 
         <div v-else class="row g-3">
-          <div v-for="book in books" :key="book.MaSach" class="col-md-6 col-xl-4">
+          <div
+            v-for="book in books"
+            :key="book.MaSach"
+            class="col-md-6 col-xl-4"
+          >
             <BookCard
               :book="book"
               @view-detail="selectedBookDetail = $event"
@@ -163,10 +232,18 @@
         </div>
 
         <!-- Phân trang -->
-        <nav v-if="pagination.totalPages > 1" class="mt-4 d-flex justify-content-center">
+        <nav
+          v-if="pagination.totalPages > 1"
+          class="mt-4 d-flex justify-content-center"
+        >
           <ul class="pagination pagination-sm mb-0">
             <li class="page-item" :class="{ disabled: pagination.page <= 1 }">
-              <button class="page-link" @click="fetchBooks(pagination.page - 1)">Trước</button>
+              <button
+                class="page-link"
+                @click="fetchBooks(pagination.page - 1)"
+              >
+                Trước
+              </button>
             </li>
             <li
               v-for="p in pagination.totalPages"
@@ -176,8 +253,16 @@
             >
               <button class="page-link" @click="fetchBooks(p)">{{ p }}</button>
             </li>
-            <li class="page-item" :class="{ disabled: pagination.page >= pagination.totalPages }">
-              <button class="page-link" @click="fetchBooks(pagination.page + 1)">Sau</button>
+            <li
+              class="page-item"
+              :class="{ disabled: pagination.page >= pagination.totalPages }"
+            >
+              <button
+                class="page-link"
+                @click="fetchBooks(pagination.page + 1)"
+              >
+                Sau
+              </button>
             </li>
           </ul>
         </nav>
@@ -234,7 +319,7 @@ const filters = reactive({
 
 const pagination = reactive({
   page: 1,
-  limit: 10,
+  limit: 12,
   total: 0,
   totalPages: 1,
 });

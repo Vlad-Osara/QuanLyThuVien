@@ -131,7 +131,7 @@ class CategoryService {
       throw new ApiError(404, "Không tìm thấy thể loại.");
     }
 
-    // Bảng 24: kiểm tra không còn đầu sách nào (kể cả sách đã xóa mềm) thuộc thể loại
+    // kiểm tra không còn đầu sách nào (kể cả sách đã xóa mềm) thuộc thể loại
     const refBooksCount = await this.bookCol.countDocuments({ MaTheLoai: maTheLoai });
     if (refBooksCount > 0) {
       throw new ApiError(

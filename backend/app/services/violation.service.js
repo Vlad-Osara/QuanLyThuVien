@@ -253,7 +253,7 @@ class ViolationService {
       throw new ApiError(400, "Khoản vi phạm này không cần thanh toán hoặc đã được thanh toán.");
     }
 
-    // Bảng 21 - nhánh 4b: nếu đã có liên kết chưa hoàn tất -> hủy liên kết cũ rồi tạo mới
+    // nếu đã có liên kết chưa hoàn tất -> hủy liên kết cũ rồi tạo mới
     if (violation.OrderCode) {
       await cancelPaymentLink(violation.OrderCode);
     }

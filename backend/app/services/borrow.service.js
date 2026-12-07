@@ -502,7 +502,14 @@ class BorrowService {
         { ...opts, returnDocument: "after" }
       );
       if (!bookUpdated) {
-        throw new ApiError(409, "Đầu sách đã hết tồn kho hoặc không còn tồn tại.");
+        const bookState = await this.bookCol.findOne(
+          { MaSach: borrow.MaSach },
+          { ...opts, projection: { Deleted: 1, SoQuyen: 1 } }
+        );
+        if (!bookState || bookState.Deleted === true) {
+          throw new ApiError(409, "Đầu sách không còn tồn tại hoặc đã bị xóa.");
+        }
+        throw new ApiError(409, "Đầu sách đã hết tồn kho.");
       }
 
       const hanNhan = endOfDayAfterDays(now, BUSINESS_RULES.PICKUP_DEADLINE_DAYS);
@@ -624,7 +631,7 @@ class BorrowService {
         opts
       );
 
-      // Bảng 17 - nhánh 3b: tài khoản độc giả bị khóa/danh sách đen -> từ chối & hoàn kho
+      //  Tài khoản độc giả bị khóa/danh sách đen -> từ chối & hoàn kho
       if (!reader || reader.TrangThai !== ACCOUNT_STATUS.HOAT_DONG) {
         const rejected = await this.borrowCol.findOneAndUpdate(
           { MaPhieuMuon: maPhieuMuon, TrangThai: BORROW_STATUS.CHO_NHAN },
@@ -663,7 +670,21 @@ class BorrowService {
         };
       }
 
-      // Bảng 17 - nhánh 3a: quá hạn nhận sách (now > HanNhan) -> NhanTre + hoàn kho + ghi nhận vi phạm
+      const unpaidViolationCount = await this.violationCol.countDocuments(
+        {
+          MaDocGia: borrow.MaDocGia,
+          TrangThaiThanhToan: PAYMENT_STATUS.CHUA_THANH_TOAN,
+        },
+        opts
+      );
+      if (unpaidViolationCount > 0) {
+        throw new ApiError(
+          409,
+          "Độc giả đang có khoản vi phạm chưa thanh toán, không thể giao sách."
+        );
+      }
+
+      // Quá hạn nhận sách (now > HanNhan) -> NhanTre + hoàn kho + ghi nhận vi phạm
       if (borrow.HanNhan && now > new Date(borrow.HanNhan)) {
         const latePickup = await this.borrowCol.findOneAndUpdate(
           { MaPhieuMuon: maPhieuMuon, TrangThai: BORROW_STATUS.CHO_NHAN },

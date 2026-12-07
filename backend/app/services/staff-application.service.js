@@ -133,7 +133,7 @@ class StaffApplicationService {
     });
 
     if (!app) {
-      // Bảng 27 - nhánh 3a: thông báo chung, không lộ sai trường nào
+      // thông báo chung, không lộ sai trường nào
       throw new ApiError(404, "Không tìm thấy hồ sơ phù hợp.");
     }
 

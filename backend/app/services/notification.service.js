@@ -2,7 +2,7 @@ const { COLLECTIONS } = require("../utils/constants");
 const { generateCode } = require("../utils/code-generator.util");
 const ApiError = require("../api-error");
 
-// Tập trung xử lý nghiệp vụ và dữ liệu về thông báo. Được dùng bởi notification.controller.js, borrow.service.js, staff-application.service.js, user-admin.service.js, violation.service.js.
+// Tập trung xử lý nghiệp vụ và dữ liệu về thông báo. Được dùng bởi notification.controller.js, borrow.service.js
 class NotificationService {
   // Giữ các collection và phụ thuộc phục vụ thông báo.
   constructor(client) {
@@ -10,7 +10,7 @@ class NotificationService {
     this.collection = this.db.collection(COLLECTIONS.THONGBAO);
   }
 
-  // Tạo thông báo từ dữ liệu đầu vào. Được gọi từ borrow.service.js, staff-application.service.js, user-admin.service.js, violation.service.js.
+  // Tạo thông báo từ dữ liệu đầu vào. Được gọi từ borrow.service.js, staff-application.service.js
   async create({ maNguoiNhan, tieuDe, noiDung, maThamChieu = null }, session = null) {
     const maThongBao = await generateCode(this.db, "TB-", "THONGBAO", 8, session);
     const doc = {

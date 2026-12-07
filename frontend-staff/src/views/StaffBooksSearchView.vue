@@ -79,7 +79,7 @@ const pagination = reactive({ page: 1, totalPages: 1 });
 
 // Tải một trang danh mục sách theo bộ lọc hiện tại. Dùng trong StaffBooksSearchView.
 async function fetchBooks(page = 1) {
-  const res = await bookService.search({ ...filters, page, limit: 10 });
+  const res = await bookService.search({ ...filters, page, limit: 12 });
   books.value = res.items || [];
   pagination.page = res.page || 1;
   pagination.totalPages = res.totalPages || 1;

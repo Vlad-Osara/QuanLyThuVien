@@ -277,7 +277,7 @@ class UserAdminService {
       throw new ApiError(409, "Trạng thái độc giả đã thay đổi, hiện không nằm trong danh sách đen.");
     }
 
-    // Bảng 31 - nhánh 4a: kiểm tra không còn vi phạm ChuaThanhToan
+    // kiểm tra không còn vi phạm ChuaThanhToan
     const unpaid = await this.violationCol
       .find({ MaDocGia: maDocGia, TrangThaiThanhToan: PAYMENT_STATUS.CHUA_THANH_TOAN })
       .toArray();
@@ -436,7 +436,7 @@ class UserAdminService {
       }
     }
 
-    // Bảng 33: khôi phục với Deleted = false và giữ TrangThai = Khoa
+    // khôi phục với Deleted = false và giữ TrangThai = Khoa
     await col.updateOne(
       { [idField]: targetId },
       {

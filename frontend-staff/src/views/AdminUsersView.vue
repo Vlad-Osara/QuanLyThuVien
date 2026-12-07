@@ -3,18 +3,25 @@
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
       <div>
-        <div class="small text-primary fw-bold text-uppercase">Quản trị hệ thống</div>
+        <div class="small text-primary fw-bold text-uppercase">
+          Quản trị hệ thống
+        </div>
         <h3 class="fw-bold mb-0">Quản Lý Tài Khoản</h3>
       </div>
-      <button class="btn btn-light border btn-sm" @click="fetchUsers(pagination.page)">
+      <button
+        class="btn btn-light border btn-sm"
+        @click="fetchUsers(pagination.page)"
+      >
         <i class="fa-solid fa-rotate-right me-1"></i> Làm mới
       </button>
     </div>
 
-    <!-- Thanh tìm kiếm & Tabs (Hình 22-25) -->
+    <!-- Thanh tìm kiếm & Tabs -->
     <div class="lib-card p-3 mb-3">
       <div class="input-group input-group-sm mb-3">
-        <span class="input-group-text bg-white text-primary"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <span class="input-group-text bg-white text-primary"
+          ><i class="fa-solid fa-magnifying-glass"></i
+        ></span>
         <input
           v-model="q"
           type="text"
@@ -27,30 +34,52 @@
 
       <div class="row g-2">
         <div class="col-6 col-md-3 d-grid">
-          <button class="btn btn-sm" :class="tab === 'all' ? 'lib-btn-primary' : 'btn-light border'" @click="switchTab('all')">
+          <button
+            class="btn btn-sm"
+            :class="tab === 'all' ? 'lib-btn-primary' : 'btn-light border'"
+            @click="switchTab('all')"
+          >
             Tất cả ({{ counts.all }})
           </button>
         </div>
         <div class="col-6 col-md-3 d-grid">
-          <button class="btn btn-sm" :class="tab === 'blacklist' ? 'lib-btn-primary' : 'btn-light border'" @click="switchTab('blacklist')">
+          <button
+            class="btn btn-sm"
+            :class="
+              tab === 'blacklist' ? 'lib-btn-primary' : 'btn-light border'
+            "
+            @click="switchTab('blacklist')"
+          >
             Danh sách đen ({{ counts.blacklist }})
           </button>
         </div>
         <div class="col-6 col-md-3 d-grid">
-          <button class="btn btn-sm" :class="tab === 'locked' ? 'lib-btn-primary' : 'btn-light border'" @click="switchTab('locked')">
+          <button
+            class="btn btn-sm"
+            :class="tab === 'locked' ? 'lib-btn-primary' : 'btn-light border'"
+            @click="switchTab('locked')"
+          >
             Tài khoản/thẻ bị khóa ({{ counts.locked }})
           </button>
         </div>
         <div class="col-6 col-md-3 d-grid">
-          <button class="btn btn-sm" :class="tab === 'deleted' ? 'lib-btn-primary' : 'btn-light border'" @click="switchTab('deleted')">
+          <button
+            class="btn btn-sm"
+            :class="tab === 'deleted' ? 'lib-btn-primary' : 'btn-light border'"
+            @click="switchTab('deleted')"
+          >
             Tài khoản đã xóa ({{ counts.deleted }})
           </button>
         </div>
       </div>
     </div>
 
-    <div v-if="toastMsg" class="alert alert-success py-2 small">{{ toastMsg }}</div>
-    <div v-if="errorMsg" class="alert alert-danger py-2 small">{{ errorMsg }}</div>
+    <div v-if="toastMsg" class="alert alert-success py-2 small">
+      {{ toastMsg }}
+    </div>
+    <div v-if="errorMsg" class="alert alert-danger py-2 small">
+      {{ errorMsg }}
+    </div>
 
     <div class="lib-card overflow-hidden">
       <div class="table-responsive">
@@ -93,8 +122,10 @@
                 <span
                   class="badge"
                   :class="{
-                    'bg-success-subtle text-success-emphasis': u.TrangThai === 'HoatDong',
-                    'bg-danger-subtle text-danger-emphasis': u.TrangThai === 'Khoa',
+                    'bg-success-subtle text-success-emphasis':
+                      u.TrangThai === 'HoatDong',
+                    'bg-danger-subtle text-danger-emphasis':
+                      u.TrangThai === 'Khoa',
                     'bg-dark text-white': u.TrangThai === 'DanhSachDen',
                   }"
                 >
@@ -102,17 +133,29 @@
                 </span>
               </td>
               <td>
-                <span v-if="u.VaiTro === 'USER'" class="fw-bold" :class="u.DiemTieuCuc > 3 ? 'text-danger' : ''">
+                <span
+                  v-if="u.VaiTro === 'USER'"
+                  class="fw-bold"
+                  :class="u.DiemTieuCuc > 3 ? 'text-danger' : ''"
+                >
                   {{ u.DiemTieuCuc }} / 3
                 </span>
                 <span v-else class="text-muted">—</span>
               </td>
               <td class="text-end">
-                <template v-if="u.VaiTro === 'ADMIN' || u.MaTaiKhoan === authStore.user?.MaNV">
+                <template
+                  v-if="
+                    u.VaiTro === 'ADMIN' ||
+                    u.MaTaiKhoan === authStore.user?.MaNV
+                  "
+                >
                   <span class="text-muted">—</span>
                 </template>
                 <template v-else-if="tab === 'deleted'">
-                  <button class="btn lib-btn-primary btn-sm" @click="restoreUser(u)">
+                  <button
+                    class="btn lib-btn-primary btn-sm"
+                    @click="restoreUser(u)"
+                  >
                     Khôi phục
                   </button>
                 </template>
@@ -152,7 +195,9 @@
               </td>
             </tr>
             <tr v-if="users.length === 0">
-              <td colspan="7" class="text-center py-4 text-muted">Không có tài khoản phù hợp.</td>
+              <td colspan="7" class="text-center py-4 text-muted">
+                Không có tài khoản phù hợp.
+              </td>
             </tr>
           </tbody>
         </table>
@@ -160,26 +205,58 @@
     </div>
 
     <!-- Modal Khóa / Mở khóa -->
-    <div v-if="lockTarget" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
+    <div
+      v-if="lockTarget"
+      class="modal fade show d-block"
+      tabindex="-1"
+      style="background: rgba(15, 23, 42, 0.55)"
+    >
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-          <div class="modal-header text-white" style="background: linear-gradient(90deg, #0b2247, #1d4ed8);">
+          <div
+            class="modal-header text-white"
+            style="background: linear-gradient(90deg, #0b2247, #1d4ed8)"
+          >
             <h5 class="modal-title fw-bold">
-              {{ lockAction === "lock" ? "Khóa Tài Khoản" : "Mở Khóa Tài Khoản" }}
+              {{
+                lockAction === "lock" ? "Khóa Tài Khoản" : "Mở Khóa Tài Khoản"
+              }}
             </h5>
-            <button type="button" class="btn-close btn-close-white" @click="lockTarget = null"></button>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              @click="lockTarget = null"
+            ></button>
           </div>
           <form @submit.prevent="submitLockAction">
             <div class="modal-body p-4">
               <p class="small mb-3">
-                Tài khoản: <strong>{{ lockTarget.HoTen }}</strong> ({{ lockTarget.MaTaiKhoan }})
+                Tài khoản: <strong>{{ lockTarget.HoTen }}</strong> ({{
+                  lockTarget.MaTaiKhoan
+                }})
               </p>
-              <label class="form-label small fw-semibold">Lý do thực hiện *</label>
-              <textarea v-model="lockReason" rows="3" class="form-control" required placeholder="Nhập lý do rõ ràng..."></textarea>
+              <label class="form-label small fw-semibold"
+                >Lý do thực hiện *</label
+              >
+              <textarea
+                v-model="lockReason"
+                rows="3"
+                class="form-control"
+                required
+                placeholder="Nhập lý do rõ ràng..."
+              ></textarea>
             </div>
             <div class="modal-footer bg-light">
-              <button type="button" class="btn btn-light border" @click="lockTarget = null">Hủy</button>
-              <button type="submit" class="btn lib-btn-primary">Xác nhận</button>
+              <button
+                type="button"
+                class="btn btn-light border"
+                @click="lockTarget = null"
+              >
+                Hủy
+              </button>
+              <button type="submit" class="btn lib-btn-primary">
+                Xác nhận
+              </button>
             </div>
           </form>
         </div>
@@ -187,24 +264,51 @@
     </div>
 
     <!-- Modal Xét gỡ danh sách đen -->
-    <div v-if="unblacklistTarget" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
+    <div
+      v-if="unblacklistTarget"
+      class="modal fade show d-block"
+      tabindex="-1"
+      style="background: rgba(15, 23, 42, 0.55)"
+    >
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-          <div class="modal-header text-white" style="background: linear-gradient(90deg, #0b2247, #1d4ed8);">
-            <h5 class="modal-title fw-bold">Xét Gỡ Độc Giả Khỏi Danh Sách Đen</h5>
-            <button type="button" class="btn-close btn-close-white" @click="unblacklistTarget = null"></button>
+          <div
+            class="modal-header text-white"
+            style="background: linear-gradient(90deg, #0b2247, #1d4ed8)"
+          >
+            <h5 class="modal-title fw-bold">
+              Xét Gỡ Độc Giả Khỏi Danh Sách Đen
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              @click="unblacklistTarget = null"
+            ></button>
           </div>
           <form @submit.prevent="submitUnblacklist">
             <div class="modal-body p-4">
               <div class="mb-3 small">
-                Độc giả: <strong>{{ unblacklistTarget.HoTen }}</strong> ({{ unblacklistTarget.MaTaiKhoan }}) •
-                Điểm tiêu cực hiện tại: <strong class="text-danger">{{ unblacklistTarget.DiemTieuCuc }}</strong>
+                Độc giả: <strong>{{ unblacklistTarget.HoTen }}</strong> ({{
+                  unblacklistTarget.MaTaiKhoan
+                }}) • Điểm tiêu cực hiện tại:
+                <strong class="text-danger">{{
+                  unblacklistTarget.DiemTieuCuc
+                }}</strong>
               </div>
 
               <div class="mb-3">
                 <div class="small fw-bold mb-2">Lịch sử vi phạm</div>
-                <div v-if="readerViolations.length === 0" class="small text-muted">Không có vi phạm.</div>
-                <div v-else class="table-responsive border rounded-3" style="max-height: 200px;">
+                <div
+                  v-if="readerViolations.length === 0"
+                  class="small text-muted"
+                >
+                  Không có vi phạm.
+                </div>
+                <div
+                  v-else
+                  class="table-responsive border rounded-3"
+                  style="max-height: 200px"
+                >
                   <table class="table table-sm mb-0 small">
                     <thead class="table-light">
                       <tr>
@@ -218,9 +322,18 @@
                       <tr v-for="v in readerViolations" :key="v.MaViPham">
                         <td>{{ v.MaViPham }}</td>
                         <td>{{ v.LoaiViPham }}</td>
-                        <td>{{ Number(v.SoTien || 0).toLocaleString("vi-VN") }} đ</td>
                         <td>
-                          <span class="badge" :class="v.TrangThaiThanhToan === 'ChuaThanhToan' ? 'bg-danger' : 'bg-success'">
+                          {{ Number(v.SoTien || 0).toLocaleString("vi-VN") }} đ
+                        </td>
+                        <td>
+                          <span
+                            class="badge"
+                            :class="
+                              v.TrangThaiThanhToan === 'ChuaThanhToan'
+                                ? 'bg-danger'
+                                : 'bg-success'
+                            "
+                          >
                             {{ v.TrangThaiThanhToan }}
                           </span>
                         </td>
@@ -232,20 +345,47 @@
 
               <div class="row g-3">
                 <div class="col-md-4">
-                  <label class="form-label small fw-semibold">Điểm tiêu cực mới (0 – 3) *</label>
-                  <input v-model.number="newNegativePoints" type="number" min="0" max="3" class="form-control" required />
+                  <label class="form-label small fw-semibold"
+                    >Điểm tiêu cực mới (0 – 3) *</label
+                  >
+                  <input
+                    v-model.number="newNegativePoints"
+                    type="number"
+                    min="0"
+                    max="3"
+                    class="form-control"
+                    required
+                  />
                 </div>
                 <div class="col-md-8">
-                  <label class="form-label small fw-semibold">Lý do gỡ danh sách đen *</label>
-                  <input v-model="unblacklistReason" type="text" class="form-control" placeholder="Đã hoàn tất khắc phục và thanh toán phạt" required />
+                  <label class="form-label small fw-semibold"
+                    >Lý do gỡ danh sách đen *</label
+                  >
+                  <input
+                    v-model="unblacklistReason"
+                    type="text"
+                    class="form-control"
+                    placeholder="Đã hoàn tất khắc phục và thanh toán phạt"
+                    required
+                  />
                 </div>
               </div>
 
-              <div v-if="modalError" class="alert alert-danger py-2 small mt-3">{{ modalError }}</div>
+              <div v-if="modalError" class="alert alert-danger py-2 small mt-3">
+                {{ modalError }}
+              </div>
             </div>
             <div class="modal-footer bg-light">
-              <button type="button" class="btn btn-light border" @click="unblacklistTarget = null">Hủy</button>
-              <button type="submit" class="btn lib-btn-primary">Gỡ khỏi danh sách đen</button>
+              <button
+                type="button"
+                class="btn btn-light border"
+                @click="unblacklistTarget = null"
+              >
+                Hủy
+              </button>
+              <button type="submit" class="btn lib-btn-primary">
+                Gỡ khỏi danh sách đen
+              </button>
             </div>
           </form>
         </div>
@@ -347,8 +487,14 @@ async function submitLockAction() {
   try {
     const res =
       lockAction.value === "lock"
-        ? await userAdminService.lockUser(lockTarget.value.MaTaiKhoan, lockReason.value)
-        : await userAdminService.unlockUser(lockTarget.value.MaTaiKhoan, lockReason.value);
+        ? await userAdminService.lockUser(
+            lockTarget.value.MaTaiKhoan,
+            lockReason.value,
+          )
+        : await userAdminService.unlockUser(
+            lockTarget.value.MaTaiKhoan,
+            lockReason.value,
+          );
     toastMsg.value = res.message;
     lockTarget.value = null;
     await fetchUsers(pagination.page);
@@ -371,15 +517,19 @@ async function openUnblacklistModal(u) {
 async function submitUnblacklist() {
   modalError.value = "";
   try {
-    const res = await userAdminService.removeFromBlacklist(unblacklistTarget.value.MaTaiKhoan, {
-      DiemTieuCucMoi: newNegativePoints.value,
-      LyDo: unblacklistReason.value,
-    });
+    const res = await userAdminService.removeFromBlacklist(
+      unblacklistTarget.value.MaTaiKhoan,
+      {
+        DiemTieuCucMoi: newNegativePoints.value,
+        LyDo: unblacklistReason.value,
+      },
+    );
     toastMsg.value = res.message;
     unblacklistTarget.value = null;
     await fetchUsers(pagination.page);
   } catch (err) {
-    modalError.value = err.response?.data?.message || "Không thể gỡ khỏi danh sách đen.";
+    modalError.value =
+      err.response?.data?.message || "Không thể gỡ khỏi danh sách đen.";
   }
 }
 
@@ -397,7 +547,8 @@ function softDeleteUser(u) {
       toastMsg.value = res.message;
       await fetchUsers(pagination.page);
     } catch (err) {
-      errorMsg.value = err.response?.data?.message || "Không thể xóa mềm tài khoản.";
+      errorMsg.value =
+        err.response?.data?.message || "Không thể xóa mềm tài khoản.";
     }
   };
   confirmState.visible = true;
@@ -417,7 +568,8 @@ function restoreUser(u) {
       toastMsg.value = res.message;
       await fetchUsers(pagination.page);
     } catch (err) {
-      errorMsg.value = err.response?.data?.message || "Không thể khôi phục tài khoản.";
+      errorMsg.value =
+        err.response?.data?.message || "Không thể khôi phục tài khoản.";
     }
   };
   confirmState.visible = true;

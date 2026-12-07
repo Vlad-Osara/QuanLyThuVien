@@ -61,7 +61,7 @@
               <span>Vi phạm của tôi</span>
             </router-link>
 
-            <!-- Dropdown Thông báo (Hình 46) -->
+            <!-- Dropdown Thông báo -->
             <div class="dropdown">
               <button
                 class="btn btn-light border border-primary-subtle position-relative rounded-3 px-2 py-1"
@@ -289,7 +289,7 @@ async function handleLogout() {
   try {
     await authService.logout();
   } catch {
-    // Theo đặc tả Bảng 8: vẫn xóa token cục bộ nếu mất kết nối
+    // xóa token cục bộ nếu mất kết nối
   } finally {
     authStore.clearSession();
     router.push("/login");

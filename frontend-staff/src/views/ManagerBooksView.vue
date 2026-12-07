@@ -193,7 +193,7 @@ async function fetchBooks(page = 1) {
     ...filters,
     deleted: showDeleted.value,
     page,
-    limit: 10,
+    limit: 12,
   });
   books.value = res.items || [];
   pagination.page = res.page || 1;
