@@ -8,7 +8,9 @@ const { generateCode } = require("../utils/code-generator.util");
 const { uploadImageBuffer } = require("../utils/cloudinary.util");
 const AuditLogService = require("./audit-log.service");
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về danh mục sách. Được dùng bởi book.controller.js.
 class BookService {
+  // Giữ các collection và phụ thuộc phục vụ danh mục sách.
   constructor(client) {
     this.db = client.db();
     this.bookCol = this.db.collection(COLLECTIONS.SACH);
@@ -18,6 +20,7 @@ class BookService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Bổ sung thông tin liên quan cho danh sách sách trước khi trả về.
   async enrichBooks(books) {
     if (!books.length) return [];
     const pubIds = [...new Set(books.map((b) => b.MaNXB).filter(Boolean))];
@@ -123,6 +126,7 @@ class BookService {
     };
   }
 
+  // Tìm sách theo mã, có thể bao gồm bản ghi xóa mềm. Được gọi từ book.controller.js.
   async findByCode(maSach, includeDeleted = false) {
     const query = { MaSach: maSach };
     if (!includeDeleted) query.Deleted = { $ne: true };
@@ -134,6 +138,7 @@ class BookService {
     return enriched;
   }
 
+  // Kiểm tra mã nhà xuất bản và thể loại trước khi ghi sách.
   async validateCatalogRefs(maNXB, maTheLoai) {
     const [pub, cat] = await Promise.all([
       this.pubCol.findOne({ MaNXB: maNXB, Deleted: { $ne: true } }),
@@ -147,6 +152,7 @@ class BookService {
     }
   }
 
+  // Tạo sách từ dữ liệu đầu vào. Được gọi từ book.controller.js.
   async create(payload, file, maNV) {
     const tenSach = (payload.TenSach || "").trim();
     const tacGia = (payload.TacGia || "").trim();
@@ -218,6 +224,7 @@ class BookService {
     return enriched;
   }
 
+  // Cập nhật sách theo dữ liệu được gửi. Được gọi từ book.controller.js.
   async update(maSach, payload, file, maNV) {
     const existing = await this.bookCol.findOne({ MaSach: maSach, Deleted: { $ne: true } });
     if (!existing) {
@@ -292,6 +299,7 @@ class BookService {
     return enriched;
   }
 
+  // Đánh dấu xóa mềm sách. Được gọi từ book.controller.js.
   async softDelete(maSach, maNV) {
     const existing = await this.bookCol.findOne({ MaSach: maSach, Deleted: { $ne: true } });
     if (!existing) {
@@ -326,6 +334,7 @@ class BookService {
     return { message: "Đã chuyển đầu sách vào danh sách xóa mềm (lưu 30 ngày)." };
   }
 
+  // Khôi phục sách đã xóa mềm. Được gọi từ book.controller.js.
   async restore(maSach, maNV) {
     const existing = await this.bookCol.findOne({ MaSach: maSach, Deleted: true });
     if (!existing) {

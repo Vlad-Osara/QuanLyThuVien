@@ -19,6 +19,7 @@ const AuditLogService = require("./audit-log.service");
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^0\d{9,10}$/;
 
+// Tạo dữ liệu độc giả an toàn để trả về sau khi xác thực.
 function sanitizeReader(doc) {
   if (!doc) return null;
   const { MatKhau, ...rest } = doc;
@@ -29,6 +30,7 @@ function sanitizeReader(doc) {
   };
 }
 
+// Tạo dữ liệu nhân viên an toàn để trả về sau khi xác thực.
 function sanitizeStaff(doc) {
   if (!doc) return null;
   const { MatKhau, ...rest } = doc;
@@ -38,6 +40,7 @@ function sanitizeStaff(doc) {
   };
 }
 
+// Ký JWT chứa định danh, vai trò và phiên bản token.
 function signAccessToken({ userId, role, tokenVersion }) {
   return jwt.sign(
     { userId, role, tokenVersion },
@@ -46,7 +49,9 @@ function signAccessToken({ userId, role, tokenVersion }) {
   );
 }
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về xác thực và phiên đăng nhập. Được dùng bởi auth.controller.js, profile.service.js.
 class AuthService {
+  // Giữ các collection và phụ thuộc phục vụ xác thực và phiên đăng nhập.
   constructor(client) {
     this.db = client.db();
     this.readerCol = this.db.collection(COLLECTIONS.DOCGIA);
@@ -56,6 +61,7 @@ class AuthService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Tạo tài khoản độc giả bằng thông tin đăng ký. Được gọi từ auth.controller.js.
   async registerReader(payload) {
     const email = (payload.Email || "").trim().toLowerCase();
     const matKhau = payload.MatKhau || "";
@@ -143,6 +149,7 @@ class AuthService {
     return sanitizeReader(doc);
   }
 
+  // Xác thực email và mật khẩu của độc giả để cấp phiên. Được gọi từ auth.controller.js.
   async loginReader({ Email, MatKhau }) {
     const email = (Email || "").trim().toLowerCase();
     const password = MatKhau || "";
@@ -178,6 +185,7 @@ class AuthService {
     };
   }
 
+  // Dùng thông tin xác thực Google để đăng nhập độc giả. Được gọi từ auth.controller.js.
   async loginReaderWithGoogle({ idToken }) {
     const googleUser = await verifyGoogleIdToken(idToken);
 
@@ -192,7 +200,7 @@ class AuthService {
         Deleted: { $ne: true },
       });
       if (existingByEmail) {
-        // Đặc tả Bảng 7 - nhánh 6a: Email đã thuộc tài khoản độc giả khác
+        //  Email đã thuộc tài khoản độc giả khác
         throw new ApiError(
           409,
           "Email này đã thuộc một tài khoản độc giả đã đăng ký trước đó. Vui lòng đăng nhập bằng Email và mật khẩu."
@@ -250,6 +258,7 @@ class AuthService {
     };
   }
 
+  // Xác thực email và mật khẩu của nhân viên để cấp phiên. Được gọi từ auth.controller.js.
   async loginStaff({ Email, MatKhau }) {
     const email = (Email || "").trim().toLowerCase();
     const password = MatKhau || "";
@@ -282,6 +291,7 @@ class AuthService {
     };
   }
 
+  // Kết thúc phiên đăng nhập hiện tại. Được gọi từ auth.controller.js.
   async logout(token) {
     if (!token) return { message: "Đăng xuất thành công." };
     let expDate = addDays(new Date(), 7);
@@ -304,6 +314,7 @@ class AuthService {
     return { message: "Đăng xuất thành công." };
   }
 
+  // Yêu cầu gửi OTP đặt lại mật khẩu cho cổng tương ứng. Được gọi từ auth.controller.js.
   async requestPasswordReset({ Email, portal = "reader" }) {
     const email = (Email || "").trim().toLowerCase();
     if (!email || !EMAIL_REGEX.test(email)) {
@@ -367,6 +378,7 @@ class AuthService {
     };
   }
 
+  // Xác nhận OTP và cập nhật mật khẩu. Được gọi từ auth.controller.js.
   async confirmPasswordReset({ Email, OTPCode, MatKhauMoi, portal = "reader" }) {
     const email = (Email || "").trim().toLowerCase();
     const otp = (OTPCode || "").trim();

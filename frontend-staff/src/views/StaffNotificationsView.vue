@@ -1,3 +1,4 @@
+<!-- Màn hình StaffNotifications được Vue Router hiển thị tại /notifications. -->
 <template>
   <div class="lib-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
@@ -34,6 +35,7 @@ const authStore = useAuthStore();
 const items = ref([]);
 const unreadCount = ref(0);
 
+// Tải danh sách thông báo khi mở trang. Dùng trong StaffNotificationsView.
 async function load() {
   const res = await notificationService.list({ page: 1, limit: 30 });
   items.value = res.items || [];
@@ -41,6 +43,7 @@ async function load() {
   authStore.setUnreadCount(unreadCount.value);
 }
 
+// Đánh dấu thông báo được chọn là đã đọc. Dùng trong StaffNotificationsView.
 async function markOne(item) {
   await notificationService.markAsRead(item.MaThongBao);
   item.DaDoc = true;
@@ -48,6 +51,7 @@ async function markOne(item) {
   authStore.setUnreadCount(unreadCount.value);
 }
 
+// Đánh dấu mọi thông báo của tài khoản là đã đọc. Dùng trong StaffNotificationsView.
 async function markAll() {
   await notificationService.markAllAsRead();
   items.value = items.value.map((i) => ({ ...i, DaDoc: true }));
@@ -55,5 +59,6 @@ async function markAll() {
   authStore.setUnreadCount(0);
 }
 
+// Khởi tạo màn hình khi Vue mount component. Tải danh sách thông báo khi mở trang.
 onMounted(load);
 </script>

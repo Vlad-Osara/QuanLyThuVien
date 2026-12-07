@@ -26,7 +26,9 @@ const VIOLATION_LABELS = {
   [VIOLATION_TYPES.HU_HAO]: "Làm hư hao sách",
 };
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về vi phạm và thanh toán. Được dùng bởi violation.controller.js, borrow.service.js, cron.service.js.
 class ViolationService {
+  // Giữ các collection và phụ thuộc phục vụ vi phạm và thanh toán.
   constructor(client) {
     this.db = client.db();
     this.violationCol = this.db.collection(COLLECTIONS.VIPHAM);
@@ -37,6 +39,7 @@ class ViolationService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Ghi vi phạm và cập nhật hệ quả nghiệp vụ của độc giả. Được gọi từ borrow.service.js, cron.service.js.
   async recordViolation(
     {
       maDocGia,
@@ -51,7 +54,7 @@ class ViolationService {
   ) {
     const opts = session ? { session } : {};
 
-    // Bảng 20 - nhánh 3a: không tạo trùng VIPHAM cùng loại cho 1 phiếu
+    // Không tạo trùng VIPHAM cùng loại cho 1 phiếu
     const existing = await this.violationCol.findOne(
       { MaPhieuMuon: maPhieuMuon, LoaiViPham: loaiViPham },
       opts
@@ -163,6 +166,7 @@ class ViolationService {
     return violationDoc;
   }
 
+  // Lấy dữ liệu theo mã độc giả cho vi phạm và phân trang kết quả. Được gọi từ violation.controller.js.
   async listByReader(maDocGia, { trangThai = "", page = 1, limit = 15 } = {}) {
     const query = { MaDocGia: maDocGia };
     if (trangThai) {
@@ -237,6 +241,7 @@ class ViolationService {
     };
   }
 
+  // Tạo liên kết PayOS cho vi phạm còn phải thanh toán. Được gọi từ violation.controller.js.
   async createPayosPayment(maViPham, maDocGia) {
     const violation = await this.violationCol.findOne({
       MaViPham: maViPham,
@@ -283,6 +288,7 @@ class ViolationService {
     };
   }
 
+  // Xác minh webhook và xử lý trạng thái thanh toán. Được gọi từ violation.controller.js.
   async handlePayosWebhook(webhookBody) {
     const validSig = verifyWebhookSignature(webhookBody);
     if (!validSig) {

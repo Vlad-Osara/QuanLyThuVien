@@ -7,7 +7,9 @@ const AuditLogService = require("./audit-log.service");
 
 const PHONE_REGEX = /^0\d{9,10}$/;
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về hồ sơ tài khoản. Được dùng bởi profile.controller.js.
 class ProfileService {
+  // Giữ các collection và phụ thuộc phục vụ hồ sơ tài khoản.
   constructor(client) {
     this.db = client.db();
     this.readerCol = this.db.collection(COLLECTIONS.DOCGIA);
@@ -15,6 +17,7 @@ class ProfileService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Lấy hồ sơ của tài khoản đang đăng nhập. Được gọi từ profile.controller.js.
   getProfile(authUser) {
     if (authUser.role === ROLES.USER) {
       return sanitizeReader(authUser.account);
@@ -22,6 +25,7 @@ class ProfileService {
     return sanitizeStaff(authUser.account);
   }
 
+  // Cập nhật thông tin hồ sơ và ảnh đại diện nếu có. Được gọi từ profile.controller.js.
   async updateProfile(authUser, payload, file) {
     const now = new Date();
     let newAvatarUrl = null;

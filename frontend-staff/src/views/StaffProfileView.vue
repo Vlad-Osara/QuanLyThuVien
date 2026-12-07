@@ -1,3 +1,4 @@
+<!-- Màn hình StaffProfile được Vue Router hiển thị tại /profile. -->
 <template>
   <div>
     <div class="small text-primary fw-bold text-uppercase">Hồ sơ nhân viên</div>
@@ -135,6 +136,7 @@ const form = reactive({
   XacNhanMatKhau: "",
 });
 
+// Lấy chữ viết tắt để hiển thị ảnh đại diện mặc định. Dùng trong StaffProfileView.
 const initials = computed(() => {
   const parts = (profile.value?.HoTen || "NV").split(/\s+/).filter(Boolean);
   return parts.length >= 2
@@ -142,6 +144,7 @@ const initials = computed(() => {
     : (parts[0]?.[0] || "N").toUpperCase();
 });
 
+// Điền các trường biểu mẫu từ hồ sơ hiện hành. Dùng trong StaffProfileView.
 function syncForm(p) {
   if (!p) return;
   form.HoTen = p.HoTen || "";
@@ -152,10 +155,12 @@ function syncForm(p) {
   form.XacNhanMatKhau = "";
 }
 
+// Lấy tệp đã chọn từ sự kiện input để dùng khi lưu. Dùng trong StaffProfileView.
 function onFile(e) {
   file.value = e.target.files?.[0] || null;
 }
 
+// Gửi các trường hồ sơ và tệp nếu có rồi đồng bộ giao diện. Dùng trong StaffProfileView.
 async function saveProfile() {
   errorMsg.value = "";
   successMsg.value = "";
@@ -188,6 +193,7 @@ async function saveProfile() {
   }
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(async () => {
   try {
     const p = await profileService.get();

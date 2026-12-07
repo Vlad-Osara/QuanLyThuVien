@@ -3,7 +3,9 @@ const { COLLECTIONS, AUDIT_CATEGORIES } = require("../utils/constants");
 const { generateCode } = require("../utils/code-generator.util");
 const AuditLogService = require("./audit-log.service");
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về nhà xuất bản. Được dùng bởi publisher.controller.js.
 class PublisherService {
+  // Giữ các collection và phụ thuộc phục vụ nhà xuất bản.
   constructor(client) {
     this.db = client.db();
     this.pubCol = this.db.collection(COLLECTIONS.NHAXUATBAN);
@@ -11,6 +13,7 @@ class PublisherService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Lấy danh sách nhà xuất bản. Được gọi từ publisher.controller.js.
   async list({ q = "", deleted = false } = {}) {
     const query = { Deleted: deleted ? true : { $ne: true } };
     if (q && q.trim()) {
@@ -35,6 +38,7 @@ class PublisherService {
     }));
   }
 
+  // Tạo nhà xuất bản từ dữ liệu đầu vào. Được gọi từ publisher.controller.js.
   async create(payload, maNV) {
     const tenNXB = (payload.TenNXB || "").trim();
     const diaChi = (payload.DiaChi || "").trim();
@@ -78,6 +82,7 @@ class PublisherService {
     return { ...doc, SoDauSach: 0 };
   }
 
+  // Cập nhật nhà xuất bản theo dữ liệu được gửi. Được gọi từ publisher.controller.js.
   async update(maNXB, payload, maNV) {
     const existing = await this.pubCol.findOne({ MaNXB: maNXB, Deleted: { $ne: true } });
     if (!existing) {
@@ -119,6 +124,7 @@ class PublisherService {
     return updated;
   }
 
+  // Đánh dấu xóa mềm nhà xuất bản. Được gọi từ publisher.controller.js.
   async softDelete(maNXB, maNV) {
     const existing = await this.pubCol.findOne({ MaNXB: maNXB, Deleted: { $ne: true } });
     if (!existing) {
@@ -152,6 +158,7 @@ class PublisherService {
     return { message: "Đã xóa mềm nhà xuất bản (lưu 30 ngày)." };
   }
 
+  // Khôi phục nhà xuất bản đã xóa mềm. Được gọi từ publisher.controller.js.
   async restore(maNXB, maNV) {
     const existing = await this.pubCol.findOne({ MaNXB: maNXB, Deleted: true });
     if (!existing) {

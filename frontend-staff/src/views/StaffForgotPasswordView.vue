@@ -1,3 +1,4 @@
+<!-- Màn hình StaffForgotPassword được Vue Router hiển thị tại /forgot-password. -->
 <template>
   <div class="lib-auth-backdrop my-2">
     <div class="row justify-content-center">
@@ -68,6 +69,7 @@ const infoMsg = ref("");
 const successMsg = ref("");
 const devOtp = ref("");
 
+// Gửi email từ biểu mẫu để yêu cầu OTP. Dùng trong StaffForgotPasswordView.
 async function requestOtp() {
   loading.value = true;
   errorMsg.value = "";
@@ -83,6 +85,7 @@ async function requestOtp() {
   }
 }
 
+// Gửi OTP và mật khẩu mới từ biểu mẫu đặt lại. Dùng trong StaffForgotPasswordView.
 async function confirmReset() {
   errorMsg.value = "";
   if (newPassword.value !== confirmPassword.value) {

@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const config = require("../config");
 const ApiError = require("../api-error");
 
+// Kiểm tra bộ thông tin tích hợp PayOS.
 function isPayosConfigured() {
   return (
     config.payos.clientId &&
@@ -14,6 +15,7 @@ function isPayosConfigured() {
 /**
  * PayOS v2 checksum: sort keys alphabetically, join `key=value` with `&`, HMAC-SHA256 with checksumKey
  */
+// Tạo chữ ký từ dữ liệu thanh toán và khóa checksum. Được gọi từ business-logic.test.js.
 function buildSignature(dataObj, checksumKey) {
   const sortedKeys = Object.keys(dataObj).sort();
   const raw = sortedKeys
@@ -27,6 +29,7 @@ function buildSignature(dataObj, checksumKey) {
   return crypto.createHmac("sha256", checksumKey).update(raw).digest("hex");
 }
 
+// Ký các trường của yêu cầu tạo liên kết thanh toán.
 function createPaymentRequestSignature({ amount, cancelUrl, description, orderCode, returnUrl }) {
   return buildSignature(
     { amount, cancelUrl, description, orderCode, returnUrl },
@@ -34,6 +37,7 @@ function createPaymentRequestSignature({ amount, cancelUrl, description, orderCo
   );
 }
 
+// Kiểm tra chữ ký của dữ liệu webhook PayOS. Được gọi từ violation.service.js, business-logic.test.js.
 function verifyWebhookSignature(webhookBody) {
   if (!webhookBody || !webhookBody.data || !webhookBody.signature) {
     return false;
@@ -52,6 +56,7 @@ function verifyWebhookSignature(webhookBody) {
   }
 }
 
+// Gọi PayOS để tạo liên kết thanh toán theo mã đơn. Được gọi từ violation.service.js.
 async function createPaymentLink({ orderCode, amount, description, returnUrl, cancelUrl }) {
   if (!isPayosConfigured()) {
     throw new ApiError(
@@ -101,6 +106,7 @@ async function createPaymentLink({ orderCode, amount, description, returnUrl, ca
   };
 }
 
+// Yêu cầu PayOS hủy liên kết của mã đơn. Được gọi từ violation.service.js.
 async function cancelPaymentLink(orderCode, reason = "Tạo liên kết thanh toán mới") {
   if (!isPayosConfigured() || !orderCode) return null;
   try {

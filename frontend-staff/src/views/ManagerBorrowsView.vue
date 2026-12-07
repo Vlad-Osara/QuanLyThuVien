@@ -1,3 +1,4 @@
+<!-- Màn hình ManagerBorrows được Vue Router hiển thị tại /manager/borrows. -->
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -184,6 +185,7 @@ const returnTarget = ref(null);
 const summary = reactive({ choDuyet: 0, choNhan: 0, dangMuon: 0, quaHan: 0, hoanTat: 0 });
 const pagination = reactive({ page: 1, totalPages: 1 });
 
+// Tải phiếu mượn cho tab hiện hành. Dùng trong ManagerBorrowsView.
 async function fetchBorrows(page = 1) {
   loading.value = true;
   errorMsg.value = "";
@@ -205,12 +207,14 @@ async function fetchBorrows(page = 1) {
   }
 }
 
+// Đổi nhóm dữ liệu đang hiển thị và tải danh sách tương ứng. Dùng trong ManagerBorrowsView.
 function switchTab(tab) {
   activeTab.value = tab;
   toastMsg.value = "";
   fetchBorrows(1);
 }
 
+// Gửi yêu cầu duyệt phiếu mượn đang chọn. Dùng trong ManagerBorrowsView.
 async function approveBorrow(b) {
   toastMsg.value = "";
   errorMsg.value = "";
@@ -223,6 +227,7 @@ async function approveBorrow(b) {
   }
 }
 
+// Xác nhận giao sách cho phiếu đang chọn. Dùng trong ManagerBorrowsView.
 async function deliverBorrow(b) {
   toastMsg.value = "";
   errorMsg.value = "";
@@ -235,6 +240,7 @@ async function deliverBorrow(b) {
   }
 }
 
+// Xử lý thông báo thành công từ hộp thoại và làm mới danh sách phiếu. Dùng trong ManagerBorrowsView.
 async function onModalDone(msg) {
   rejectTarget.value = null;
   lossTarget.value = null;
@@ -243,10 +249,12 @@ async function onModalDone(msg) {
   await fetchBorrows(pagination.page);
 }
 
+// Kiểm tra phiếu có đang mượn và đã qua hạn trả hay không. Dùng trong ManagerBorrowsView.
 function isOverdue(b) {
   return b.TrangThai === "DangMuon" && b.NgayHenTra && new Date() > new Date(b.NgayHenTra);
 }
 
+// Đổi mã trạng thái thành nhãn hiển thị. Dùng trong ManagerBorrowsView.
 function statusLabel(st) {
   const map = {
     ChoDuyet: "Chờ duyệt",
@@ -263,9 +271,11 @@ function statusLabel(st) {
   return map[st] || st;
 }
 
+// Định dạng ngày để hiển thị trên giao diện. Dùng trong ManagerBorrowsView.
 function formatDate(d) {
   return d ? new Date(d).toLocaleDateString("vi-VN") : "—";
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => fetchBorrows(1));
 </script>

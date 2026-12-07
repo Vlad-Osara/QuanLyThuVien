@@ -1,3 +1,4 @@
+<!-- Biểu mẫu thêm hoặc sửa thể loại được ManagerCategoriesView mở. -->
 <template>
   <div v-if="visible" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
     <div class="modal-dialog modal-dialog-centered">
@@ -51,8 +52,10 @@ const emit = defineEmits(["close", "saved"]);
 const saving = ref(false);
 const errorMsg = ref("");
 const form = reactive({ TenTheLoai: "", MoTa: "" });
+// Xác định chế độ sửa từ mã bản ghi được truyền vào hộp thoại. Dùng trong CategoryFormModal.
 const isEdit = computed(() => Boolean(props.category?.MaTheLoai));
 
+// Đồng bộ dữ liệu hiển thị khi thông tin truyền vào hoặc trạng thái mở của hộp thoại thay đổi.
 watch(
   () => [props.visible, props.category],
   ([vis]) => {
@@ -63,6 +66,7 @@ watch(
   }
 );
 
+// Gửi dữ liệu để tạo mới hoặc cập nhật theo chế độ của hộp thoại. Dùng trong CategoryFormModal.
 async function submitForm() {
   saving.value = true;
   errorMsg.value = "";

@@ -1,3 +1,4 @@
+<!-- Màn hình StaffAppStatus được Vue Router hiển thị tại /staff-application-status. -->
 <template>
   <div class="lib-auth-backdrop my-2">
     <div class="row justify-content-center">
@@ -78,6 +79,7 @@ const errorMsg = ref("");
 const result = ref(null);
 const form = reactive({ MaHoSo: "", LienHe: "" });
 
+// Tra cứu hồ sơ ứng tuyển theo thông tin đối chiếu. Dùng trong StaffAppStatusView.
 async function lookup() {
   loading.value = true;
   errorMsg.value = "";
@@ -91,6 +93,7 @@ async function lookup() {
   }
 }
 
+// Đổi trạng thái hồ sơ ứng tuyển thành nhãn hiển thị. Dùng trong StaffAppStatusView.
 function statusText(st) {
   if (st === "ChoDuyet") return "Chờ duyệt";
   if (st === "DaDuyet") return "Đã duyệt";

@@ -14,13 +14,16 @@ const AuditLogService = require("./audit-log.service");
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^0\d{9,10}$/;
 
+// Lọc thông tin nội bộ trước khi trả hồ sơ ứng tuyển.
 function sanitizeApplication(doc) {
   if (!doc) return null;
   const { MatKhau, ...rest } = doc;
   return rest;
 }
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về hồ sơ ứng tuyển nhân viên. Được dùng bởi staff-application.controller.js.
 class StaffApplicationService {
+  // Giữ các collection và phụ thuộc phục vụ hồ sơ ứng tuyển nhân viên.
   constructor(client) {
     this.db = client.db();
     this.appCol = this.db.collection(COLLECTIONS.YEUCAUNHANVIEN);
@@ -29,6 +32,7 @@ class StaffApplicationService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Tiếp nhận hồ sơ ứng tuyển từ biểu mẫu. Được gọi từ staff-application.controller.js.
   async submit(payload) {
     const hoTenNV = (payload.HoTenNV || "").trim();
     const soDienThoai = (payload.SoDienThoai || "").trim();
@@ -115,6 +119,7 @@ class StaffApplicationService {
     return sanitizeApplication(doc);
   }
 
+  // Tra cứu hồ sơ ứng tuyển theo thông tin đối chiếu. Được gọi từ staff-application.controller.js.
   async lookup({ MaHoSo, LienHe }) {
     const maHoSo = (MaHoSo || "").trim().toUpperCase();
     const contact = (LienHe || "").trim();
@@ -146,6 +151,7 @@ class StaffApplicationService {
     };
   }
 
+  // Lấy danh sách nghiệp vụ theo bộ lọc được truyền vào. Được gọi từ staff-application.controller.js.
   async listAll({ trangThai = "" } = {}) {
     const query = {};
     if (trangThai) query.TrangThai = trangThai;
@@ -156,6 +162,7 @@ class StaffApplicationService {
     return docs;
   }
 
+  // Duyệt hồ sơ ứng tuyển và chuyển sang bước xử lý tiếp theo. Được gọi từ staff-application.controller.js.
   async approve(maHoSo, adminMaNV) {
     const app = await this.appCol.findOne({ MaHoSo: maHoSo });
     if (!app) {
@@ -226,6 +233,7 @@ class StaffApplicationService {
     return updatedApp;
   }
 
+  // Từ chối hồ sơ ứng tuyển và ghi lý do đi kèm. Được gọi từ staff-application.controller.js.
   async reject(maHoSo, adminMaNV, { LyDoTuChoi = "" }) {
     const reason = (LyDoTuChoi || "").trim();
     if (!reason) {

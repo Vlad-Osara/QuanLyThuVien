@@ -1,3 +1,4 @@
+<!-- Màn hình AdminAuditLogs được Vue Router hiển thị tại /admin/audit-logs. -->
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -141,6 +142,7 @@ const filters = reactive({
 });
 const pagination = reactive({ page: 1, total: 0, totalPages: 1 });
 
+// Tải nhật ký kiểm toán theo bộ lọc và số trang. Dùng trong AdminAuditLogsView.
 async function fetchLogs(page = 1) {
   errorMsg.value = "";
   try {
@@ -154,6 +156,7 @@ async function fetchLogs(page = 1) {
   }
 }
 
+// Xóa điều kiện lọc và tải lại dữ liệu. Dùng trong AdminAuditLogsView.
 function resetFilters() {
   filters.maSach = "";
   filters.maDocGia = "";
@@ -165,5 +168,6 @@ function resetFilters() {
   fetchLogs(1);
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => fetchLogs(1));
 </script>

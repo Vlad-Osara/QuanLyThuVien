@@ -1,6 +1,7 @@
 const MongoDB = require("../utils/mongodb.util");
 const UserAdminService = require("../services/user-admin.service");
 
+// Lấy danh sách tài khoản theo bộ lọc và phân trang. Được gọi từ user-admin.route.js.
 exports.listUsers = async (req, res) => {
   const service = new UserAdminService(MongoDB.client);
   const result = await service.listUsers({
@@ -14,6 +15,7 @@ exports.listUsers = async (req, res) => {
   return res.json(result);
 };
 
+// Khóa tài khoản theo mã và lý do quản trị. Được gọi từ user-admin.route.js.
 exports.lockUser = async (req, res) => {
   const service = new UserAdminService(MongoDB.client);
   const result = await service.lockOrUnlock({
@@ -25,6 +27,7 @@ exports.lockUser = async (req, res) => {
   return res.json(result);
 };
 
+// Mở khóa tài khoản theo mã và lý do quản trị. Được gọi từ user-admin.route.js.
 exports.unlockUser = async (req, res) => {
   const service = new UserAdminService(MongoDB.client);
   const result = await service.lockOrUnlock({
@@ -36,12 +39,14 @@ exports.unlockUser = async (req, res) => {
   return res.json(result);
 };
 
+// Lấy vi phạm theo mã độc giả cho quản trị viên. Được gọi từ user-admin.route.js.
 exports.getReaderViolations = async (req, res) => {
   const service = new UserAdminService(MongoDB.client);
   const result = await service.getReaderViolationsForAdmin(req.params.maDocGia);
   return res.json(result);
 };
 
+// Đưa độc giả ra khỏi danh sách đen và cập nhật điểm tiêu cực. Được gọi từ user-admin.route.js.
 exports.removeFromBlacklist = async (req, res) => {
   const service = new UserAdminService(MongoDB.client);
   const reader = await service.removeFromBlacklist({
@@ -53,6 +58,7 @@ exports.removeFromBlacklist = async (req, res) => {
   return res.json({ message: "Đã gỡ độc giả khỏi danh sách đen.", reader });
 };
 
+// Đánh dấu xóa mềm tài khoản đích. Được gọi từ user-admin.route.js.
 exports.softDeleteUser = async (req, res) => {
   const service = new UserAdminService(MongoDB.client);
   const result = await service.softDeleteUser({
@@ -62,6 +68,7 @@ exports.softDeleteUser = async (req, res) => {
   return res.json(result);
 };
 
+// Phục hồi tài khoản đã xóa mềm theo mã. Được gọi từ user-admin.route.js.
 exports.restoreUser = async (req, res) => {
   const service = new UserAdminService(MongoDB.client);
   const result = await service.restoreUser({

@@ -1,6 +1,7 @@
 const MongoDB = require("../utils/mongodb.util");
 const StatisticsService = require("../services/statistics.service");
 
+// Lấy số liệu tổng quan theo loại thống kê và khoảng thời gian. Được gọi từ statistics.route.js.
 exports.getOverview = async (req, res) => {
   const service = new StatisticsService(MongoDB.client);
   const data = await service.getOverview({
@@ -12,6 +13,7 @@ exports.getOverview = async (req, res) => {
   return res.json(data);
 };
 
+// Xuất số liệu theo bộ lọc hiện hành thành tệp Excel. Được gọi từ statistics.route.js.
 exports.exportExcel = async (req, res) => {
   const service = new StatisticsService(MongoDB.client);
   const buffer = await service.exportExcel({

@@ -1,3 +1,4 @@
+<!-- Màn hình StaffRegister được Vue Router hiển thị tại /staff-register. -->
 <template>
   <div class="lib-auth-backdrop my-2">
     <div class="row justify-content-center">
@@ -140,6 +141,7 @@ const fieldErrors = reactive({
   confirmPassword: "",
 });
 
+// Kiểm tra các trường và hiển thị lỗi trước khi gửi biểu mẫu. Dùng trong StaffRegisterView.
 function validateForm() {
   Object.keys(fieldErrors).forEach((k) => {
     fieldErrors[k] = "";
@@ -178,6 +180,7 @@ function validateForm() {
   return !Object.values(fieldErrors).some(Boolean);
 }
 
+// Gửi biểu mẫu ứng tuyển nhân viên sau khi kiểm tra đầu vào. Dùng trong StaffRegisterView.
 async function submitApp() {
   errorMsg.value = "";
   if (!validateForm()) {

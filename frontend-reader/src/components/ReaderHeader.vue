@@ -1,3 +1,4 @@
+<!-- Thanh điều hướng, phiên và thông báo dùng trong bố cục cổng độc giả. -->
 <template>
   <header class="sticky-top">
     <div class="lib-topbar py-2">
@@ -228,11 +229,13 @@ const router = useRouter();
 const notifications = ref([]);
 const loadingNotif = ref(false);
 
+// Lấy họ tên để hiển thị thông tin người dùng. Dùng trong ReaderHeader.
 const fullName = computed(() => {
   if (!authStore.user) return "";
   return `${authStore.user.HoLot || ""} ${authStore.user.Ten || ""}`.trim();
 });
 
+// Tải danh sách hoặc số thông báo chưa đọc cho thanh điều hướng. Dùng trong ReaderHeader.
 async function loadNotifications() {
   if (!authStore.isAuthenticated) return;
   loadingNotif.value = true;
@@ -247,6 +250,7 @@ async function loadNotifications() {
   }
 }
 
+// Đánh dấu tất cả là đã đọc từ thanh điều hướng. Dùng trong ReaderHeader.
 async function markAllRead() {
   try {
     await notificationService.markAllAsRead();
@@ -260,6 +264,7 @@ async function markAllRead() {
   }
 }
 
+// Mở mục thông báo được chọn và xử lý trạng thái đã đọc. Dùng trong ReaderHeader.
 async function openNotification(item) {
   if (!item.DaDoc) {
     try {
@@ -279,6 +284,7 @@ async function openNotification(item) {
   }
 }
 
+// Gọi luồng đăng xuất và điều hướng khỏi phiên hiện tại. Dùng trong ReaderHeader.
 async function handleLogout() {
   try {
     await authService.logout();
@@ -290,11 +296,13 @@ async function handleLogout() {
   }
 }
 
+// Định dạng ngày giờ để hiển thị trên giao diện. Dùng trong ReaderHeader.
 function formatDateTime(val) {
   if (!val) return "";
   return new Date(val).toLocaleString("vi-VN");
 }
 
+// Cập nhật thông báo khi trạng thái đăng nhập thay đổi.
 watch(
   () => authStore.isAuthenticated,
   (loggedIn) => {
@@ -302,6 +310,7 @@ watch(
   },
 );
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => {
   if (authStore.isAuthenticated) loadNotifications();
 });

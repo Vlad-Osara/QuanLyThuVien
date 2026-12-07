@@ -1,3 +1,4 @@
+<!-- Biểu mẫu thêm hoặc sửa sách được ManagerBooksView mở. -->
 <template>
   <div v-if="visible" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
     <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -195,9 +196,12 @@ const fieldErrors = reactive({
   MoTa: "",
 });
 
+// Xác định chế độ sửa từ mã bản ghi được truyền vào hộp thoại. Dùng trong BookFormModal.
 const isEdit = computed(() => Boolean(props.book?.MaSach));
+// Ưu tiên ảnh vừa chọn để xem trước, dùng ảnh hiện tại khi sửa nếu chưa chọn tệp. Dùng trong BookFormModal.
 const previewUrl = computed(() => localPreviewUrl.value || (isEdit.value ? props.book?.HinhAnh || "" : ""));
 
+// Thu hồi URL ảnh xem trước đã tạo để giải phóng tài nguyên. Dùng trong BookFormModal.
 function revokePreview() {
   if (localPreviewUrl.value) {
     URL.revokeObjectURL(localPreviewUrl.value);
@@ -205,6 +209,7 @@ function revokePreview() {
   }
 }
 
+// Xóa trạng thái lỗi của biểu mẫu trước lượt chỉnh sửa hoặc kiểm tra mới. Dùng trong BookFormModal.
 function clearErrors() {
   errorMsg.value = "";
   Object.keys(fieldErrors).forEach((k) => {
@@ -212,6 +217,7 @@ function clearErrors() {
   });
 }
 
+// Đồng bộ dữ liệu hiển thị khi thông tin truyền vào hoặc trạng thái mở của hộp thoại thay đổi.
 watch(
   () => [props.visible, props.book],
   ([vis]) => {
@@ -245,10 +251,12 @@ watch(
   }
 );
 
+// Giải phóng tài nguyên giao diện sau khi component bị gỡ.
 onUnmounted(() => {
   revokePreview();
 });
 
+// Lấy tệp đã chọn từ sự kiện input để dùng khi lưu. Dùng trong BookFormModal.
 function onFile(e) {
   fieldErrors.HinhAnh = "";
   const selected = e.target.files?.[0] || null;
@@ -273,6 +281,7 @@ function onFile(e) {
   localPreviewUrl.value = URL.createObjectURL(selected);
 }
 
+// Kiểm tra các trường và hiển thị lỗi trước khi gửi biểu mẫu. Dùng trong BookFormModal.
 function validateForm() {
   clearErrors();
 
@@ -314,6 +323,7 @@ function validateForm() {
   return !Object.values(fieldErrors).some(Boolean);
 }
 
+// Gửi dữ liệu để tạo mới hoặc cập nhật theo chế độ của hộp thoại. Dùng trong BookFormModal.
 async function submitForm() {
   if (!validateForm()) {
     errorMsg.value = "Vui lòng kiểm tra lại các trường bị bỏ trống hoặc sai định dạng.";

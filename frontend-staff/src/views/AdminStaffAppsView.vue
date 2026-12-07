@@ -1,3 +1,4 @@
+<!-- Màn hình AdminStaffApps được Vue Router hiển thị tại /admin/staff-applications. -->
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -101,10 +102,12 @@ const errorMsg = ref("");
 const rejectTarget = ref(null);
 const rejectReason = ref("");
 
+// Tải hồ sơ ứng tuyển cho màn hình xét duyệt. Dùng trong AdminStaffAppsView.
 async function fetchApps() {
   items.value = await staffAppService.listAll({ trangThai: filterStatus.value });
 }
 
+// Gửi yêu cầu duyệt hồ sơ ứng tuyển đang chọn. Dùng trong AdminStaffAppsView.
 async function approveApp(app) {
   toastMsg.value = "";
   errorMsg.value = "";
@@ -117,6 +120,7 @@ async function approveApp(app) {
   }
 }
 
+// Gửi lý do từ chối từ hộp thoại đang mở. Dùng trong AdminStaffAppsView.
 async function submitReject() {
   toastMsg.value = "";
   errorMsg.value = "";
@@ -130,5 +134,6 @@ async function submitReject() {
   }
 }
 
+// Khởi tạo màn hình khi Vue mount component. Tải hồ sơ ứng tuyển cho màn hình xét duyệt.
 onMounted(fetchApps);
 </script>

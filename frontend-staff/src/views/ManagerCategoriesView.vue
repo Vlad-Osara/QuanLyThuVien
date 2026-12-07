@@ -1,3 +1,4 @@
+<!-- Màn hình ManagerCategories được Vue Router hiển thị tại /manager/categories. -->
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -72,26 +73,31 @@ const editingCat = ref(null);
 const toastMsg = ref("");
 const errorMsg = ref("");
 
+// Tải danh sách thể loại để hiển thị và làm mới sau thao tác. Dùng trong ManagerCategoriesView.
 async function fetchCategories() {
   items.value = await categoryService.list({ q: q.value });
 }
 
+// Mở biểu mẫu ở chế độ thêm mới. Dùng trong ManagerCategoriesView.
 function openCreate() {
   editingCat.value = null;
   modalVisible.value = true;
 }
 
+// Nạp mục đang chọn và mở biểu mẫu chỉnh sửa. Dùng trong ManagerCategoriesView.
 function openEdit(c) {
   editingCat.value = c;
   modalVisible.value = true;
 }
 
+// Xử lý sự kiện lưu thành công từ biểu mẫu và tải lại danh sách. Dùng trong ManagerCategoriesView.
 async function onSaved() {
   modalVisible.value = false;
   toastMsg.value = "Lưu thông tin thể loại thành công.";
   await fetchCategories();
 }
 
+// Yêu cầu xóa thể loại đã chọn sau khi xác nhận. Dùng trong ManagerCategoriesView.
 async function removeCat(c) {
   if (!window.confirm(`Xác nhận xóa thể loại "${c.TenTheLoai}" (${c.MaTheLoai})?`)) return;
   errorMsg.value = "";
@@ -105,5 +111,6 @@ async function removeCat(c) {
   }
 }
 
+// Khởi tạo màn hình khi Vue mount component. Tải danh sách thể loại để hiển thị và làm mới sau thao tác.
 onMounted(fetchCategories);
 </script>

@@ -1,3 +1,4 @@
+<!-- Hộp thoại chi tiết sách dùng trong HomeView trước khi độc giả chọn mượn. -->
 <template>
   <div v-if="book" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
     <div class="modal-dialog modal-lg modal-dialog-centered">

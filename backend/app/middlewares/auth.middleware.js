@@ -5,16 +5,19 @@ const ApiError = require("../api-error");
 const MongoDB = require("../utils/mongodb.util");
 const { COLLECTIONS, ROLES, ACCOUNT_STATUS } = require("../utils/constants");
 
+// Băm token để đối chiếu danh sách token đã thu hồi. Được gọi từ auth.service.js.
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
+// Đọc token Bearer từ header Authorization. Được gọi từ auth.controller.js.
 function extractBearerToken(req) {
   const authHeader = req.headers.authorization || "";
   if (!authHeader.startsWith("Bearer ")) return null;
   return authHeader.slice(7).trim();
 }
 
+// Xác minh JWT và đối chiếu trạng thái tài khoản hiện tại.
 async function resolveUserFromToken(token) {
   let decoded;
   try {
@@ -60,6 +63,7 @@ async function resolveUserFromToken(token) {
   };
 }
 
+// Yêu cầu danh tính hợp lệ trước khi chuyển đến handler.
 async function authenticate(req, res, next) {
   try {
     const token = extractBearerToken(req);
@@ -73,6 +77,7 @@ async function authenticate(req, res, next) {
   }
 }
 
+// Gắn danh tính nếu xác thực được, phục vụ route có thể truy cập công khai.
 async function optionalAuth(req, res, next) {
   try {
     const token = extractBearerToken(req);

@@ -3,6 +3,7 @@ const config = require("../config");
 const { COLLECTIONS, ROLES, ACCOUNT_STATUS } = require("../utils/constants");
 const { generateCode } = require("../utils/code-generator.util");
 
+// Tạo chỉ mục tìm kiếm, ràng buộc duy nhất và TTL khi server.js chuẩn bị MongoDB.
 async function ensureIndexes(db) {
   await Promise.all([
     // TTL index tự động xóa JWT thu hồi và mã OTP hết hạn
@@ -31,6 +32,7 @@ async function ensureIndexes(db) {
   ]);
 }
 
+// Khởi tạo tài khoản quản trị và danh mục mẫu trong quá trình khởi động ở server.js.
 async function seedInitialData(db) {
   const adminExists = await db.collection(COLLECTIONS.NHANVIEN).findOne({
     ChucVu: ROLES.ADMIN,
@@ -108,110 +110,113 @@ async function seedInitialData(db) {
     }
   }
 
-  const bookCount = await db.collection(COLLECTIONS.SACH).countDocuments();
-  if (bookCount === 0) {
-    const cats = await db.collection(COLLECTIONS.THELOAI).find({}).toArray();
-    const pubs = await db.collection(COLLECTIONS.NHAXUATBAN).find({ Deleted: { $ne: true } }).toArray();
-    const catByName = (name) => cats.find((c) => c.TenTheLoai === name)?.MaTheLoai || cats[0]?.MaTheLoai;
-    const pubByName = (name) => pubs.find((p) => p.TenNXB === name)?.MaNXB || pubs[0]?.MaNXB;
+  //const bookCount = await db.collection(COLLECTIONS.SACH).countDocuments();
+//   if (bookCount === 0) {
+//     const cats = await db.collection(COLLECTIONS.THELOAI).find({}).toArray();
+//     const pubs = await db.collection(COLLECTIONS.NHAXUATBAN).find({ Deleted: { $ne: true } }).toArray();
+//     // Đổi tên thể loại của sách mẫu thành mã, dùng thể loại đầu nếu không khớp.
+//     const catByName = (name) => cats.find((c) => c.TenTheLoai === name)?.MaTheLoai || cats[0]?.MaTheLoai;
+//     // Đổi tên nhà xuất bản của sách mẫu thành mã, dùng nhà xuất bản đầu nếu không khớp.
+//     const pubByName = (name) => pubs.find((p) => p.TenNXB === name)?.MaNXB || pubs[0]?.MaNXB;
 
-    const buildCoverDataUri = (title, bgColor) => {
-      const safeTitle = String(title).replace(/[<>&"']/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="440" viewBox="0 0 320 440"><rect width="320" height="440" rx="16" fill="${bgColor}"/><rect x="20" y="20" width="280" height="400" rx="10" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/><text x="160" y="200" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="20" font-weight="bold">${safeTitle.slice(0, 24)}</text><text x="160" y="240" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="Arial, sans-serif" font-size="13">Thư Viện Trung Tâm</text></svg>`;
-      return `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
-    };
+//     // Tạo ảnh bìa SVG dạng data URI cho sách mẫu.
+//     const buildCoverDataUri = (title, bgColor) => {
+//       const safeTitle = String(title).replace(/[<>&"']/g, "");
+//       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="440" viewBox="0 0 320 440"><rect width="320" height="440" rx="16" fill="${bgColor}"/><rect x="20" y="20" width="280" height="400" rx="10" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/><text x="160" y="200" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="20" font-weight="bold">${safeTitle.slice(0, 24)}</text><text x="160" y="240" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="Arial, sans-serif" font-size="13">Thư Viện Trung Tâm</text></svg>`;
+//       return `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
+//     };
 
-    const now = new Date();
-    const sampleBooks = [
-      {
-        TenSach: "Tin Học Đại Cương",
-        TacGia: "Lương Hải Châu",
-        NamXuatBan: 2020,
-        DonGia: 65000,
-        SoQuyen: 8,
-        MaTheLoai: catByName("Công nghệ thông tin"),
-        MaNXB: pubByName("Nhà Xuất Bản Giáo Dục Việt Nam"),
-        HinhAnh: buildCoverDataUri("Tin Học Đại Cương", "#1d4ed8"),
-        MoTa: "Giáo trình nền tảng về hệ thống máy tính, thuật toán và lập trình căn bản cho sinh viên đại học.",
-      },
-      {
-        TenSach: "Toán Cao Cấp - Tập 1: Giải Tích",
-        TacGia: "Nguyễn Đình Trí (Chủ biên)",
-        NamXuatBan: 2022,
-        DonGia: 75000,
-        SoQuyen: 10,
-        MaTheLoai: catByName("Khoa học tự nhiên và Toán học"),
-        MaNXB: pubByName("Nhà Xuất Bản Giáo Dục Việt Nam"),
-        HinhAnh: buildCoverDataUri("Toán Cao Cấp - Tập 1", "#0f766e"),
-        MoTa: "Trình bày hệ thống kiến thức giới hạn, đạo hàm, tích phân và chuỗi số dành cho khối ngành kỹ thuật.",
-      },
-      {
-        TenSach: "Mắt Biếc",
-        TacGia: "Nguyễn Nhật Ánh",
-        NamXuatBan: 2019,
-        DonGia: 95000,
-        SoQuyen: 4,
-        MaTheLoai: catByName("Văn học Việt Nam"),
-        MaNXB: pubByName("Nhà Xuất Bản Trẻ"),
-        HinhAnh: buildCoverDataUri("Mắt Biếc", "#7c3aed"),
-        MoTa: "Tác phẩm tiêu biểu của nhà văn Nguyễn Nhật Ánh kể về mối tình đơn phương gắn với làng Đo Đo.",
-      },
-      {
-        TenSach: "Cánh Đồng Bất Tận",
-        TacGia: "Nguyễn Ngọc Tư",
-        NamXuatBan: 2017,
-        DonGia: 80000,
-        SoQuyen: 3,
-        MaTheLoai: catByName("Văn học Việt Nam"),
-        MaNXB: pubByName("Nhà Xuất Bản Kim Đồng"),
-        HinhAnh: buildCoverDataUri("Cánh Đồng Bất Tận", "#b45309"),
-        MoTa: "Tập truyện ngắn đậm chất miền Tây Nam Bộ khắc họa thân phận con người vùng sông nước.",
-      },
-      {
-        TenSach: "Tuổi Trẻ Đáng Giá Bao Nhiêu?",
-        TacGia: "Rosie Nguyễn",
-        NamXuatBan: 2018,
-        DonGia: 89000,
-        SoQuyen: 6,
-        MaTheLoai: catByName("Kỹ năng và Phát triển bản thân"),
-        MaNXB: pubByName("Nhà Xuất Bản Trẻ"),
-        HinhAnh: buildCoverDataUri("Tuổi Trẻ Đáng Giá", "#be123c"),
-        MoTa: "Cuốn sách truyền cảm hứng học tập, rèn luyện kỹ năng và định hướng bản thân cho sinh viên.",
-      },
-      {
-        TenSach: "Cho Tôi Xin Một Vé Đi Tuổi Thơ",
-        TacGia: "Nguyễn Nhật Ánh",
-        NamXuatBan: 2021,
-        DonGia: 90000,
-        SoQuyen: 5,
-        MaTheLoai: catByName("Văn học thiếu nhi"),
-        MaNXB: pubByName("Nhà Xuất Bản Trẻ"),
-        HinhAnh: buildCoverDataUri("Một Vé Đi Tuổi Thơ", "#0369a1"),
-        MoTa: "Những câu chuyện hồn nhiên, dí dỏm giúp người đọc nhìn lại thế giới tuổi thơ trong trẻo.",
-      },
-    ];
+//     const now = new Date();
+//     const sampleBooks = [
+//       {
+//         TenSach: "Tin Học Đại Cương",
+//         TacGia: "Lương Hải Châu",
+//         NamXuatBan: 2020,
+//         DonGia: 65000,
+//         SoQuyen: 8,
+//         MaTheLoai: catByName("Công nghệ thông tin"),
+//         MaNXB: pubByName("Nhà Xuất Bản Giáo Dục Việt Nam"),
+//         HinhAnh: buildCoverDataUri("Tin Học Đại Cương", "#1d4ed8"),
+//         MoTa: "Giáo trình nền tảng về hệ thống máy tính, thuật toán và lập trình căn bản cho sinh viên đại học.",
+//       },
+//       {
+//         TenSach: "Toán Cao Cấp - Tập 1: Giải Tích",
+//         TacGia: "Nguyễn Đình Trí (Chủ biên)",
+//         NamXuatBan: 2022,
+//         DonGia: 75000,
+//         SoQuyen: 10,
+//         MaTheLoai: catByName("Khoa học tự nhiên và Toán học"),
+//         MaNXB: pubByName("Nhà Xuất Bản Giáo Dục Việt Nam"),
+//         HinhAnh: buildCoverDataUri("Toán Cao Cấp - Tập 1", "#0f766e"),
+//         MoTa: "Trình bày hệ thống kiến thức giới hạn, đạo hàm, tích phân và chuỗi số dành cho khối ngành kỹ thuật.",
+//       },
+//       {
+//         TenSach: "Mắt Biếc",
+//         TacGia: "Nguyễn Nhật Ánh",
+//         NamXuatBan: 2019,
+//         DonGia: 95000,
+//         SoQuyen: 4,
+//         MaTheLoai: catByName("Văn học Việt Nam"),
+//         MaNXB: pubByName("Nhà Xuất Bản Trẻ"),
+//         HinhAnh: buildCoverDataUri("Mắt Biếc", "#7c3aed"),
+//         MoTa: "Tác phẩm tiêu biểu của nhà văn Nguyễn Nhật Ánh kể về mối tình đơn phương gắn với làng Đo Đo.",
+//       },
+//       {
+//         TenSach: "Cánh Đồng Bất Tận",
+//         TacGia: "Nguyễn Ngọc Tư",
+//         NamXuatBan: 2017,
+//         DonGia: 80000,
+//         SoQuyen: 3,
+//         MaTheLoai: catByName("Văn học Việt Nam"),
+//         MaNXB: pubByName("Nhà Xuất Bản Kim Đồng"),
+//         HinhAnh: buildCoverDataUri("Cánh Đồng Bất Tận", "#b45309"),
+//         MoTa: "Tập truyện ngắn đậm chất miền Tây Nam Bộ khắc họa thân phận con người vùng sông nước.",
+//       },
+//       {
+//         TenSach: "Tuổi Trẻ Đáng Giá Bao Nhiêu?",
+//         TacGia: "Rosie Nguyễn",
+//         NamXuatBan: 2018,
+//         DonGia: 89000,
+//         SoQuyen: 6,
+//         MaTheLoai: catByName("Kỹ năng và Phát triển bản thân"),
+//         MaNXB: pubByName("Nhà Xuất Bản Trẻ"),
+//         HinhAnh: buildCoverDataUri("Tuổi Trẻ Đáng Giá", "#be123c"),
+//         MoTa: "Cuốn sách truyền cảm hứng học tập, rèn luyện kỹ năng và định hướng bản thân cho sinh viên.",
+//       },
+//       {
+//         TenSach: "Cho Tôi Xin Một Vé Đi Tuổi Thơ",
+//         TacGia: "Nguyễn Nhật Ánh",
+//         NamXuatBan: 2021,
+//         DonGia: 90000,
+//         SoQuyen: 5,
+//         MaTheLoai: catByName("Văn học thiếu nhi"),
+//         MaNXB: pubByName("Nhà Xuất Bản Trẻ"),
+//         HinhAnh: buildCoverDataUri("Một Vé Đi Tuổi Thơ", "#0369a1"),
+//         MoTa: "Những câu chuyện hồn nhiên, dí dỏm giúp người đọc nhìn lại thế giới tuổi thơ trong trẻo.",
+//       },
+//     ];
 
-    for (const b of sampleBooks) {
-      const maSach = await generateCode(db, "SACH-", "SACH", 6);
-      await db.collection(COLLECTIONS.SACH).insertOne({
-        MaSach: maSach,
-        TenSach: b.TenSach,
-        DonGia: b.DonGia,
-        SoQuyen: b.SoQuyen,
-        NamXuatBan: b.NamXuatBan,
-        TacGia: b.TacGia,
-        HinhAnh: b.HinhAnh,
-        MoTa: b.MoTa,
-        CreatedAt: now,
-        UpdatedAt: now,
-        Deleted: false,
-        DeletedAt: null,
-        DeletedBy: null,
-        MaNXB: b.MaNXB,
-        MaTheLoai: b.MaTheLoai,
-      });
-    }
-  }
+//     for (const b of sampleBooks) {
+//       const maSach = await generateCode(db, "SACH-", "SACH", 6);
+//       await db.collection(COLLECTIONS.SACH).insertOne({
+//         MaSach: maSach,
+//         TenSach: b.TenSach,
+//         DonGia: b.DonGia,
+//         SoQuyen: b.SoQuyen,
+//         NamXuatBan: b.NamXuatBan,
+//         TacGia: b.TacGia,
+//         HinhAnh: b.HinhAnh,
+//         MoTa: b.MoTa,
+//         CreatedAt: now,
+//         UpdatedAt: now,
+//         Deleted: false,
+//         DeletedAt: null,
+//         DeletedBy: null,
+//         MaNXB: b.MaNXB,
+//         MaTheLoai: b.MaTheLoai,
+//       });
+//     }
+//   }
 }
 
 module.exports = {

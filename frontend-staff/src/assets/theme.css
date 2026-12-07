@@ -1,15 +1,27 @@
 :root {
+  /* Xanh đậm nhất cho các bề mặt tối trong bảng màu dùng chung. */
   --lib-navy-950: #07142b;
+  /* Xanh đậm cho bố cục đầu hoặc chân trang trong bảng màu dùng chung. */
   --lib-navy-900: #0b2247;
+  /* Xanh đậm sáng hơn trong dải màu nền trong bảng màu dùng chung. */
   --lib-navy-800: #103266;
+  /* Xanh chủ đạo đậm cho điểm nhấn trong bảng màu dùng chung. */
   --lib-blue-700: #1d4ed8;
+  /* Xanh chủ đạo dùng cho thao tác trong bảng màu dùng chung. */
   --lib-blue-600: #2563eb;
+  /* Xanh nhấn có độ sáng trung bình trong bảng màu dùng chung. */
   --lib-blue-500: #3b82f6;
+  /* Xanh rất nhạt cho đường viền hoặc bề mặt phụ trong bảng màu dùng chung. */
   --lib-blue-100: #dbeafe;
+  /* Xanh nhạt nhất cho nền nhẹ trong bảng màu dùng chung. */
   --lib-blue-50: #eff6ff;
+  /* Nền chung của trang trong bảng màu dùng chung. */
   --lib-bg: #f4f7fb;
+  /* Nền của các bề mặt nội dung trong bảng màu dùng chung. */
   --lib-surface: #ffffff;
+  /* Màu đường viền chính trong bảng màu dùng chung. */
   --lib-border: #dbeafe;
+  /* Màu chữ chính trong bảng màu dùng chung. */
   --lib-text: #0f172a;
 }
 

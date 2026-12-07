@@ -1,3 +1,4 @@
+<!-- Màn hình Notifications được Vue Router hiển thị tại /notifications. -->
 <template>
   <div class="lib-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
@@ -67,6 +68,7 @@ const items = ref([]);
 const unreadCount = ref(0);
 const loading = ref(false);
 
+// Tải danh sách thông báo theo trang đang xem. Dùng trong NotificationsView.
 async function fetchList() {
   loading.value = true;
   try {
@@ -79,6 +81,7 @@ async function fetchList() {
   }
 }
 
+// Đánh dấu thông báo được chọn là đã đọc. Dùng trong NotificationsView.
 async function markOne(item) {
   await notificationService.markAsRead(item.MaThongBao);
   item.DaDoc = true;
@@ -86,6 +89,7 @@ async function markOne(item) {
   authStore.setUnreadCount(unreadCount.value);
 }
 
+// Đánh dấu mọi thông báo của tài khoản là đã đọc. Dùng trong NotificationsView.
 async function markAll() {
   await notificationService.markAllAsRead();
   items.value = items.value.map((i) => ({ ...i, DaDoc: true }));
@@ -93,5 +97,6 @@ async function markAll() {
   authStore.setUnreadCount(0);
 }
 
+// Khởi tạo màn hình khi Vue mount component. Tải danh sách thông báo theo trang đang xem.
 onMounted(fetchList);
 </script>

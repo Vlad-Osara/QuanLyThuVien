@@ -1,3 +1,4 @@
+<!-- Hộp thoại xác nhận trả sách được ManagerBorrowsView mở cho phiếu đã chọn. -->
 <template>
   <div v-if="borrow" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
     <div class="modal-dialog modal-dialog-centered">
@@ -65,6 +66,7 @@ const emit = defineEmits(["close", "done"]);
 const saving = ref(false);
 const errorMsg = ref("");
 
+// Đồng bộ dữ liệu hiển thị khi thông tin truyền vào hoặc trạng thái mở của hộp thoại thay đổi.
 watch(
   () => props.borrow,
   (val) => {
@@ -75,6 +77,7 @@ watch(
   }
 );
 
+// Tính số ngày trễ để hiển thị trong hộp thoại trả sách. Dùng trong ReturnBorrowModal.
 const overdueDays = computed(() => {
   if (!props.borrow?.NgayHenTra) return 0;
   const due = new Date(props.borrow.NgayHenTra);
@@ -83,10 +86,12 @@ const overdueDays = computed(() => {
   return Math.ceil((now - due) / (1000 * 60 * 60 * 24));
 });
 
+// Định dạng ngày để hiển thị trên giao diện. Được gọi từ ManagerBorrowsView.vue.
 function formatDate(d) {
   return d ? new Date(d).toLocaleDateString("vi-VN") : "—";
 }
 
+// Gửi xác nhận trả sách cùng ghi chú nếu có. Dùng trong ReturnBorrowModal.
 async function submitReturn() {
   saving.value = true;
   errorMsg.value = "";

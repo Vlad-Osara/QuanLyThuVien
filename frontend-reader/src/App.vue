@@ -1,3 +1,4 @@
+<!-- Khung gốc do main.js gắn vào trang để hiển thị màn hình theo router. -->
 <template>
   <div class="d-flex flex-column min-vh-100">
     <ReaderHeader />

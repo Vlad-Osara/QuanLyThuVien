@@ -1,3 +1,4 @@
+<!-- Màn hình ManagerStatistics được Vue Router hiển thị tại /manager/statistics. -->
 <template>
   <div>
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -118,11 +119,13 @@ const filters = reactive({
   toDate: lastDay,
 });
 
+// Đổi đơn vị nhóm thống kê thành nhãn hiển thị. Dùng trong ManagerStatisticsView.
 function unitLabel(u) {
   const map = { hour: "giờ", day: "ngày", week: "tuần", month: "tháng", year: "năm" };
   return map[u] || u;
 }
 
+// Dựng lại biểu đồ từ số liệu thống kê đang có. Dùng trong ManagerStatisticsView.
 function renderChart() {
   if (chartInstance) {
     chartInstance.destroy();
@@ -187,6 +190,7 @@ function renderChart() {
   });
 }
 
+// Tải thống kê theo bộ lọc và cập nhật biểu đồ. Dùng trong ManagerStatisticsView.
 async function fetchStats() {
   errorMsg.value = "";
   try {
@@ -200,6 +204,7 @@ async function fetchStats() {
   }
 }
 
+// Xuất số liệu theo bộ lọc hiện hành thành tệp Excel. Dùng trong ManagerStatisticsView.
 async function exportExcel() {
   exporting.value = true;
   errorMsg.value = "";
@@ -220,6 +225,7 @@ async function exportExcel() {
   }
 }
 
+// Khởi tạo màn hình khi Vue mount component. Tải thống kê theo bộ lọc và cập nhật biểu đồ.
 onMounted(fetchStats);
 onBeforeUnmount(() => {
   if (chartInstance) chartInstance.destroy();

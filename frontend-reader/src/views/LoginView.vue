@@ -1,3 +1,4 @@
+<!-- Màn hình Login được Vue Router hiển thị tại /login. -->
 <template>
   <div class="row justify-content-center py-4">
     <div class="col-md-6 col-lg-5">
@@ -88,8 +89,10 @@ const form = reactive({
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 const googleConfigured = Boolean(googleClientId && !googleClientId.startsWith("your_"));
 
+// Kiểm tra đã nhập email và mật khẩu để bật thao tác đăng nhập. Dùng trong LoginView.
 const isFormValid = computed(() => form.Email.trim() && form.MatKhau.length >= 1);
 
+// Gửi biểu mẫu đăng nhập và xử lý kết quả xác thực. Dùng trong LoginView.
 async function handleLogin() {
   errorMsg.value = "";
   loading.value = true;
@@ -104,6 +107,7 @@ async function handleLogin() {
   }
 }
 
+// Dùng thông tin Google trả về để đăng nhập độc giả. Dùng trong LoginView.
 async function handleGoogleCredential(response) {
   if (!response?.credential) return;
   errorMsg.value = "";
@@ -119,6 +123,7 @@ async function handleGoogleCredential(response) {
   }
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => {
   if (googleConfigured && window.google?.accounts?.id && googleBtnRef.value) {
     window.google.accounts.id.initialize({

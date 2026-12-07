@@ -1,3 +1,4 @@
+<!-- Màn hình StaffBooksSearch được Vue Router hiển thị tại /books. -->
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -76,6 +77,7 @@ const categories = ref([]);
 const filters = reactive({ q: "", maTheLoai: "", maNXB: "" });
 const pagination = reactive({ page: 1, totalPages: 1 });
 
+// Tải một trang danh mục sách theo bộ lọc hiện tại. Dùng trong StaffBooksSearchView.
 async function fetchBooks(page = 1) {
   const res = await bookService.search({ ...filters, page, limit: 10 });
   books.value = res.items || [];
@@ -83,6 +85,7 @@ async function fetchBooks(page = 1) {
   pagination.totalPages = res.totalPages || 1;
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(async () => {
   const [pubs, cats] = await Promise.all([publisherService.list(), categoryService.list()]);
   publishers.value = pubs;

@@ -1,3 +1,4 @@
+<!-- Màn hình ForgotPassword được Vue Router hiển thị tại /forgot-password. -->
 <template>
   <div class="row justify-content-center py-4">
     <div class="col-md-6 col-lg-5">
@@ -69,6 +70,7 @@ const infoMsg = ref("");
 const successMsg = ref("");
 const devOtp = ref("");
 
+// Gửi email từ biểu mẫu để yêu cầu OTP. Dùng trong ForgotPasswordView.
 async function requestOtp() {
   errorMsg.value = "";
   loading.value = true;
@@ -84,6 +86,7 @@ async function requestOtp() {
   }
 }
 
+// Gửi OTP và mật khẩu mới từ biểu mẫu đặt lại. Dùng trong ForgotPasswordView.
 async function confirmReset() {
   errorMsg.value = "";
   successMsg.value = "";

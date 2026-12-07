@@ -1,3 +1,4 @@
+<!-- Màn hình AdminUsers được Vue Router hiển thị tại /admin/users. -->
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -278,6 +279,7 @@ const readerViolations = ref([]);
 const newNegativePoints = ref(0);
 const unblacklistReason = ref("");
 
+// Tải một trang tài khoản theo bộ lọc quản trị. Dùng trong AdminUsersView.
 async function fetchUsers(page = 1) {
   errorMsg.value = "";
   const params = { q: q.value, page, limit: 20 };
@@ -292,18 +294,21 @@ async function fetchUsers(page = 1) {
   if (res.counts) Object.assign(counts, res.counts);
 }
 
+// Đổi nhóm dữ liệu đang hiển thị và tải danh sách tương ứng. Dùng trong AdminUsersView.
 function switchTab(t) {
   tab.value = t;
   toastMsg.value = "";
   fetchUsers(1);
 }
 
+// Chọn tài khoản và thao tác trước khi mở hộp thoại khóa hoặc mở khóa. Dùng trong AdminUsersView.
 function openLockModal(u, action) {
   lockTarget.value = u;
   lockAction.value = action;
   lockReason.value = "";
 }
 
+// Gửi thao tác khóa hoặc mở khóa với lý do đã nhập. Dùng trong AdminUsersView.
 async function submitLockAction() {
   errorMsg.value = "";
   toastMsg.value = "";
@@ -320,6 +325,7 @@ async function submitLockAction() {
   }
 }
 
+// Nạp vi phạm và mở hộp thoại xử lý danh sách đen. Dùng trong AdminUsersView.
 async function openUnblacklistModal(u) {
   unblacklistTarget.value = u;
   newNegativePoints.value = 0;
@@ -329,6 +335,7 @@ async function openUnblacklistModal(u) {
   readerViolations.value = res.violations || [];
 }
 
+// Gửi lý do và điểm mới để đưa độc giả ra khỏi danh sách đen. Dùng trong AdminUsersView.
 async function submitUnblacklist() {
   modalError.value = "";
   try {
@@ -344,6 +351,7 @@ async function submitUnblacklist() {
   }
 }
 
+// Đánh dấu xóa mềm tài khoản đích. Dùng trong AdminUsersView.
 async function softDeleteUser(u) {
   if (!window.confirm(`Xác nhận xóa mềm tài khoản ${u.HoTen} (${u.MaTaiKhoan})?`)) return;
   errorMsg.value = "";
@@ -357,6 +365,7 @@ async function softDeleteUser(u) {
   }
 }
 
+// Phục hồi tài khoản đã xóa mềm theo mã. Dùng trong AdminUsersView.
 async function restoreUser(u) {
   if (!window.confirm(`Khôi phục tài khoản ${u.HoTen} (${u.MaTaiKhoan}) về trạng thái Khóa?`)) return;
   errorMsg.value = "";
@@ -370,12 +379,14 @@ async function restoreUser(u) {
   }
 }
 
+// Đổi mã vai trò tài khoản thành nhãn hiển thị. Dùng trong AdminUsersView.
 function roleLabel(r) {
   if (r === "ADMIN") return "QUẢN TRỊ VIÊN";
   if (r === "STAFF") return "THỦ THƯ";
   return "ĐỘC GIẢ (USER)";
 }
 
+// Đổi mã trạng thái thành nhãn hiển thị. Dùng trong AdminUsersView.
 function statusLabel(s) {
   if (s === "HoatDong") return "Hoạt động";
   if (s === "Khoa") return "Đang khóa";
@@ -383,5 +394,6 @@ function statusLabel(s) {
   return s;
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => fetchUsers(1));
 </script>

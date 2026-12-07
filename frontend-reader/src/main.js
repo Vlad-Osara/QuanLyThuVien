@@ -9,6 +9,9 @@ import App from "./App.vue";
 import router from "./router";
 
 const app = createApp(App);
+// Cài Pinia trước khi router hoặc component đọc store.
 app.use(createPinia());
+// Cài Vue Router để ứng dụng có thể hiển thị màn hình theo URL.
 app.use(router);
+// Gắn ứng dụng Vue vào phần tử app của index.html.
 app.mount("#app");

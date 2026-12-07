@@ -2,6 +2,7 @@ const ExcelJS = require("exceljs");
 const ApiError = require("../api-error");
 const { COLLECTIONS, BORROW_STATUS, PAYMENT_STATUS } = require("../utils/constants");
 
+// Chọn định dạng nhóm ngày theo đơn vị thống kê.
 function getDateFormatForUnit(unit) {
   switch (unit) {
     case "hour":
@@ -18,7 +19,9 @@ function getDateFormatForUnit(unit) {
   }
 }
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về thống kê. Được dùng bởi statistics.controller.js.
 class StatisticsService {
+  // Giữ các collection và phụ thuộc phục vụ thống kê.
   constructor(client) {
     this.db = client.db();
     this.borrowCol = this.db.collection(COLLECTIONS.THEODOIMUONSACH);
@@ -26,6 +29,7 @@ class StatisticsService {
     this.bookCol = this.db.collection(COLLECTIONS.SACH);
   }
 
+  // Chuẩn hóa hai mốc trước khi truy vấn thống kê.
   resolveDateRange(fromDate, toDate) {
     const now = new Date();
     const start = fromDate
@@ -40,6 +44,7 @@ class StatisticsService {
     return { start, end };
   }
 
+  // Lấy số liệu tổng quan theo loại thống kê và khoảng thời gian. Được gọi từ statistics.controller.js.
   async getOverview({ type = "borrows", unit = "day", fromDate = "", toDate = "" } = {}) {
     const { start, end } = this.resolveDateRange(fromDate, toDate);
     const dateFormat = getDateFormatForUnit(unit);
@@ -131,6 +136,7 @@ class StatisticsService {
     };
   }
 
+  // Tổng hợp số liệu theo từng mốc để vẽ biểu đồ.
   async buildTimeSeries({ type, dateFormat, start, end }) {
     if (type === "violations") {
       return await this.violationCol
@@ -230,6 +236,7 @@ class StatisticsService {
       .toArray();
   }
 
+  // Xuất số liệu theo bộ lọc hiện hành thành tệp Excel. Được gọi từ statistics.controller.js.
   async exportExcel(params = {}) {
     const data = await this.getOverview(params);
     const workbook = new ExcelJS.Workbook();

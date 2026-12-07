@@ -1,6 +1,7 @@
 const nodemailer = require("nodemailer");
 const config = require("../config");
 
+// Kiểm tra biến SMTP cần thiết trước khi gửi email.
 function isSmtpConfigured() {
   return (
     config.smtp.host &&
@@ -10,7 +11,24 @@ function isSmtpConfigured() {
   );
 }
 
+// Tách tên và email từ chuỗi SMTP_FROM (vd: "Thư viện <abc@gmail.com>" hoặc "abc@gmail.com").
+function parseSender(fromValue) {
+  const raw = String(fromValue || "").trim();
+  const match = raw.match(/^(?:"?([^"<]+)"?\s*)?<([^>]+)>$/);
+  if (match) {
+    return {
+      name: (match[1] || "Hệ thống Thư viện").trim(),
+      email: match[2].trim(),
+    };
+  }
+  return {
+    name: "Hệ thống Thư viện",
+    email: raw,
+  };
+}
+
 let transporter = null;
+// Lấy đối tượng vận chuyển email theo cấu hình SMTP.
 function getTransporter() {
   if (transporter) return transporter;
   if (!isSmtpConfigured()) return null;
@@ -27,8 +45,34 @@ function getTransporter() {
   return transporter;
 }
 
+// Gửi email qua Brevo HTTP API (cổng 443, tránh bị Render Free chặn cổng SMTP).
+async function sendViaBrevoApi({ toEmail, recipientName, subject, html }) {
+  const apiKey = (process.env.BREVO_API_KEY || "").trim();
+  const sender = parseSender(config.smtp.from);
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "api-key": apiKey,
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: toEmail, name: recipientName }],
+      subject,
+      htmlContent: html,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Brevo API error (${response.status}): ${errorText}`);
+  }
+}
+
+// Gửi mã OTP đặt lại mật khẩu tới email người nhận. Được gọi từ auth.service.js.
 async function sendOtpEmail(toEmail, otpCode, recipientName = "Người dùng") {
-  const mailer = getTransporter();
   const subject = "[Thư viện] Mã OTP đặt lại mật khẩu";
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #bfdbfe; border-radius: 10px; overflow: hidden;">
@@ -45,6 +89,12 @@ async function sendOtpEmail(toEmail, otpCode, recipientName = "Người dùng") 
       </div>
     </div>
   `;
+
+  if ((process.env.BREVO_API_KEY || "").trim()) {
+    await sendViaBrevoApi({ toEmail, recipientName, subject, html });
+    return { delivered: true };
+  }
+  const mailer = getTransporter();
 
   if (!mailer) {
     console.warn(`[SMTP CHƯA CẤU HÌNH] OTP cho ${toEmail}: ${otpCode}`);

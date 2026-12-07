@@ -1,3 +1,4 @@
+<!-- Thanh điều hướng, phiên và thông báo dùng trong bố cục cổng nhân viên. -->
 <template>
   <header class="sticky-top">
     <div class="lib-topbar py-2">
@@ -237,6 +238,7 @@ const router = useRouter();
 const notifications = ref([]);
 const readerPortalUrl = import.meta.env.VITE_READER_PORTAL_URL || "http://localhost:3001";
 
+// Tải danh sách hoặc số thông báo chưa đọc cho thanh điều hướng. Dùng trong StaffHeader.
 async function loadNotifications() {
   if (!authStore.isAuthenticated) return;
   try {
@@ -248,12 +250,14 @@ async function loadNotifications() {
   }
 }
 
+// Đánh dấu tất cả là đã đọc từ thanh điều hướng. Dùng trong StaffHeader.
 async function markAllRead() {
   await notificationService.markAllAsRead();
   notifications.value = notifications.value.map((n) => ({ ...n, DaDoc: true }));
   authStore.setUnreadCount(0);
 }
 
+// Mở mục thông báo được chọn và xử lý trạng thái đã đọc. Dùng trong StaffHeader.
 async function openNotif(item) {
   if (!item.DaDoc) {
     await notificationService.markAsRead(item.MaThongBao);
@@ -266,6 +270,7 @@ async function openNotif(item) {
   }
 }
 
+// Gọi luồng đăng xuất và điều hướng khỏi phiên hiện tại. Dùng trong StaffHeader.
 async function handleLogout() {
   try {
     await authService.logout();
@@ -277,10 +282,12 @@ async function handleLogout() {
   }
 }
 
+// Cập nhật thông báo khi trạng thái đăng nhập thay đổi.
 watch(() => authStore.isAuthenticated, (v) => {
   if (v) loadNotifications();
 });
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => {
   if (authStore.isAuthenticated) loadNotifications();
 });

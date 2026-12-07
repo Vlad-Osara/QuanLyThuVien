@@ -1,3 +1,4 @@
+<!-- Hộp thoại nhập lý do từ chối phiếu được ManagerBorrowsView mở. -->
 <template>
   <div v-if="borrow" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
     <div class="modal-dialog modal-dialog-centered">
@@ -49,6 +50,7 @@ const reason = ref(preset.value);
 const saving = ref(false);
 const errorMsg = ref("");
 
+// Đồng bộ dữ liệu hiển thị khi thông tin truyền vào hoặc trạng thái mở của hộp thoại thay đổi.
 watch(
   () => props.borrow,
   (val) => {
@@ -60,10 +62,12 @@ watch(
   }
 );
 
+// Điền lý do từ chối theo mẫu người dùng chọn. Dùng trong RejectBorrowModal.
 function applyPreset() {
   reason.value = preset.value === "CUSTOM" ? "" : preset.value;
 }
 
+// Gửi lý do từ chối từ hộp thoại đang mở. Dùng trong RejectBorrowModal.
 async function submitReject() {
   saving.value = true;
   errorMsg.value = "";

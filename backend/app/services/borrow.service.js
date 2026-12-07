@@ -14,7 +14,9 @@ const ViolationService = require("./violation.service");
 const NotificationService = require("./notification.service");
 const AuditLogService = require("./audit-log.service");
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về phiếu mượn và trả sách. Được dùng bởi borrow.controller.js.
 class BorrowService {
+  // Giữ các collection và phụ thuộc phục vụ phiếu mượn và trả sách.
   constructor(client) {
     this.client = client;
     this.db = client.db();
@@ -27,6 +29,7 @@ class BorrowService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Bổ sung thông tin liên quan cho các phiếu trước khi hiển thị.
   async enrichBorrows(borrows) {
     if (!borrows.length) return [];
     const sachIds = [...new Set(borrows.map((b) => b.MaSach).filter(Boolean))];
@@ -76,6 +79,7 @@ class BorrowService {
     });
   }
 
+  // Tạo yêu cầu mượn sách của độc giả. Được gọi từ borrow.controller.js.
   async createBorrow(maDocGia, { MaSach, GhiChu = "" }) {
     if (!MaSach) {
       throw new ApiError(400, "Vui lòng chọn đầu sách cần mượn.");
@@ -165,6 +169,7 @@ class BorrowService {
     return enriched;
   }
 
+  // Lấy phiếu mượn của một độc giả, lọc theo nhóm hoặc trạng thái và phân trang. Được gọi từ borrow.controller.js.
   async listByReader(maDocGia, { group = "all", trangThai = "", page = 1, limit = 15 } = {}) {
     const query = { MaDocGia: maDocGia };
     if (trangThai) {
@@ -219,6 +224,7 @@ class BorrowService {
     };
   }
 
+  // Hủy phiếu của đúng độc giả khi trạng thái cho phép. Được gọi từ borrow.controller.js.
   async cancelByReader(maPhieuMuon, maDocGia) {
     return await MongoDB.withTransaction(async (session) => {
       const opts = session ? { session } : {};
@@ -279,6 +285,7 @@ class BorrowService {
     });
   }
 
+  // Tính hạn mới nếu phiếu đủ điều kiện gia hạn. Được gọi từ borrow.controller.js.
   async extendByReader(maPhieuMuon, maDocGia) {
     const borrow = await this.borrowCol.findOne({
       MaPhieuMuon: maPhieuMuon,
@@ -334,6 +341,7 @@ class BorrowService {
     return enriched;
   }
 
+  // Lấy phiếu mượn cho nhân viên theo trạng thái, từ khóa và trang. Được gọi từ borrow.controller.js.
   async listAllForStaff({ status = "", q = "", page = 1, limit = 15 } = {}) {
     const query = {};
     if (status === "history") {
@@ -422,6 +430,7 @@ class BorrowService {
     };
   }
 
+  // Duyệt phiếu và tính các mốc nhận sách. Được gọi từ borrow.controller.js khi nhân viên xác nhận duyệt.
   async approve(maPhieuMuon, maNV) {
     return await MongoDB.withTransaction(async (session) => {
       const opts = session ? { session } : {};
@@ -515,6 +524,7 @@ class BorrowService {
     });
   }
 
+  // Từ chối phiếu mượn và ghi lý do đi kèm. Được gọi từ borrow.controller.js.
   async reject(maPhieuMuon, maNV, { GhiChu = "" }) {
     const reason = (GhiChu || "").trim();
     if (!reason) {
@@ -569,6 +579,7 @@ class BorrowService {
     return enriched;
   }
 
+  // Xác nhận giao sách để bắt đầu thời hạn mượn. Được gọi từ borrow.controller.js.
   async deliver(maPhieuMuon, maNV) {
     return await MongoDB.withTransaction(async (session) => {
       const opts = session ? { session } : {};
@@ -725,6 +736,7 @@ class BorrowService {
     });
   }
 
+  // Xác nhận trả sách và xử lý quá hạn nếu có. Được gọi từ borrow.controller.js.
   async confirmReturn(maPhieuMuon, maNV, { GhiChu = "" } = {}) {
     return await MongoDB.withTransaction(async (session) => {
       const opts = session ? { session } : {};
@@ -809,6 +821,7 @@ class BorrowService {
     });
   }
 
+  // Ghi nhận mất hoặc hỏng theo mức độ do nhân viên nhập. Được gọi từ borrow.controller.js.
   async reportLossOrDamage(maPhieuMuon, maNV, { mucDo, tiLeHuHao = 0, ghiChu = "" }) {
     const validModes = [
       BORROW_STATUS.MAT_SACH,

@@ -1,3 +1,4 @@
+<!-- Màn hình Profile được Vue Router hiển thị tại /profile. -->
 <template>
   <div>
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -294,10 +295,12 @@ const editForm = reactive({
   XacNhanMatKhau: "",
 });
 
+// Lấy họ tên để hiển thị thông tin người dùng. Dùng trong ProfileView.
 const fullName = computed(() =>
   profile.value ? `${profile.value.HoLot || ""} ${profile.value.Ten || ""}`.trim() : ""
 );
 
+// Lấy chữ viết tắt để hiển thị ảnh đại diện mặc định. Dùng trong ProfileView.
 const initials = computed(() => {
   const parts = fullName.value.split(/\s+/).filter(Boolean);
   return parts.length >= 2
@@ -305,6 +308,7 @@ const initials = computed(() => {
     : (fullName.value[0] || "D").toUpperCase();
 });
 
+// Điền các trường chỉnh sửa từ hồ sơ độc giả. Dùng trong ProfileView.
 function syncEditForm(p) {
   if (!p) return;
   editForm.HoLot = p.HoLot || "";
@@ -318,6 +322,7 @@ function syncEditForm(p) {
   editForm.XacNhanMatKhau = "";
 }
 
+// Tải hồ sơ để hiển thị và điền biểu mẫu. Dùng trong ProfileView.
 async function fetchProfile() {
   try {
     const data = await profileService.get();
@@ -329,10 +334,12 @@ async function fetchProfile() {
   }
 }
 
+// Lấy tệp ảnh đại diện từ input để gửi khi lưu hồ sơ. Dùng trong ProfileView.
 function onFileChange(e) {
   selectedFile.value = e.target.files?.[0] || null;
 }
 
+// Gửi các trường hồ sơ và tệp nếu có rồi đồng bộ giao diện. Dùng trong ProfileView.
 async function saveProfile() {
   profileErr.value = "";
   profileMsg.value = "";
@@ -371,6 +378,7 @@ async function saveProfile() {
   }
 }
 
+// Tải phiếu mượn cho tab hiện hành. Dùng trong ProfileView.
 async function fetchBorrows() {
   loadingBorrows.value = true;
   try {
@@ -386,6 +394,7 @@ async function fetchBorrows() {
   }
 }
 
+// Đổi nhóm dữ liệu đang hiển thị và tải danh sách tương ứng. Dùng trong ProfileView.
 function switchTab(tab) {
   activeTab.value = tab;
   borrowMsg.value = "";
@@ -393,6 +402,7 @@ function switchTab(tab) {
   fetchBorrows();
 }
 
+// Yêu cầu hủy phiếu mượn được chọn. Dùng trong ProfileView.
 async function cancelBorrow(b) {
   if (!window.confirm(`Xác nhận hủy yêu cầu mượn "${b.TenSach}" (${b.MaPhieuMuon})?`)) return;
   borrowMsg.value = "";
@@ -406,6 +416,7 @@ async function cancelBorrow(b) {
   }
 }
 
+// Yêu cầu gia hạn phiếu mượn được chọn. Dùng trong ProfileView.
 async function extendBorrow(b) {
   borrowMsg.value = "";
   borrowErr.value = "";
@@ -418,6 +429,7 @@ async function extendBorrow(b) {
   }
 }
 
+// Kiểm tra điều kiện hiển thị thao tác gia hạn trên giao diện. Dùng trong ProfileView.
 function canExtend(b) {
   return (
     b.TrangThai === "DangMuon" &&
@@ -427,10 +439,12 @@ function canExtend(b) {
   );
 }
 
+// Kiểm tra phiếu có đang mượn và đã qua hạn trả hay không. Dùng trong ProfileView.
 function isOverdue(b) {
   return b.TrangThai === "DangMuon" && b.NgayHenTra && new Date() > new Date(b.NgayHenTra);
 }
 
+// Đổi mã trạng thái thành nhãn hiển thị. Dùng trong ProfileView.
 function statusLabel(st) {
   if (st === "HoatDong") return "Đang Hoạt Động";
   if (st === "DanhSachDen") return "Danh sách đen";
@@ -438,6 +452,7 @@ function statusLabel(st) {
   return st || "";
 }
 
+// Đổi trạng thái phiếu thành nội dung hiển thị. Dùng trong ProfileView.
 function borrowStatusText(st) {
   const map = {
     ChoDuyet: "Chờ duyệt",
@@ -454,6 +469,7 @@ function borrowStatusText(st) {
   return map[st] || st;
 }
 
+// Chọn lớp CSS của nhãn trạng thái phiếu. Dùng trong ProfileView.
 function borrowBadgeClass(st) {
   const map = {
     ChoDuyet: "bg-info-subtle text-info-emphasis",
@@ -470,10 +486,12 @@ function borrowBadgeClass(st) {
   return map[st] || "bg-secondary";
 }
 
+// Định dạng ngày để hiển thị trên giao diện. Dùng trong ProfileView.
 function formatDate(d) {
   return d ? new Date(d).toLocaleDateString("vi-VN") : "—";
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => {
   fetchProfile();
   fetchBorrows();

@@ -3,7 +3,9 @@ const { COLLECTIONS, AUDIT_CATEGORIES } = require("../utils/constants");
 const { generateCode } = require("../utils/code-generator.util");
 const AuditLogService = require("./audit-log.service");
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về thể loại. Được dùng bởi category.controller.js.
 class CategoryService {
+  // Giữ các collection và phụ thuộc phục vụ thể loại.
   constructor(client) {
     this.db = client.db();
     this.catCol = this.db.collection(COLLECTIONS.THELOAI);
@@ -11,6 +13,7 @@ class CategoryService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Lấy danh sách thể loại. Được gọi từ category.controller.js.
   async list({ q = "" } = {}) {
     const query = {};
     if (q && q.trim()) {
@@ -35,6 +38,7 @@ class CategoryService {
     }));
   }
 
+  // Tạo thể loại từ dữ liệu đầu vào. Được gọi từ category.controller.js.
   async create(payload, maNV) {
     const tenTheLoai = (payload.TenTheLoai || "").trim();
     const moTa = (payload.MoTa || "").trim();
@@ -75,6 +79,7 @@ class CategoryService {
     return { ...doc, SoDauSach: 0 };
   }
 
+  // Cập nhật thể loại theo dữ liệu được gửi. Được gọi từ category.controller.js.
   async update(maTheLoai, payload, maNV) {
     const existing = await this.catCol.findOne({ MaTheLoai: maTheLoai });
     if (!existing) {
@@ -119,6 +124,7 @@ class CategoryService {
     return updated;
   }
 
+  // Xóa thể loại. Được gọi từ category.controller.js.
   async remove(maTheLoai, maNV) {
     const existing = await this.catCol.findOne({ MaTheLoai: maTheLoai });
     if (!existing) {

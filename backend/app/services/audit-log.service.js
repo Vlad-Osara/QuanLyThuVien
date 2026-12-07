@@ -1,12 +1,15 @@
 const { COLLECTIONS } = require("../utils/constants");
 const { generateCode } = require("../utils/code-generator.util");
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về nhật ký kiểm toán. Được dùng bởi audit-log.controller.js,..
 class AuditLogService {
+  // Giữ các collection và phụ thuộc phục vụ nhật ký kiểm toán.
   constructor(client) {
     this.db = client.db();
     this.collection = this.db.collection(COLLECTIONS.NHATKYKIEMTOAN);
   }
 
+  // Ghi lại tác nhân, hành động và đối tượng để tra cứu kiểm toán. Được gọi từ auth.service.js,..
   async log(
     {
       hanhDong,
@@ -40,6 +43,7 @@ class AuditLogService {
     return doc;
   }
 
+  // Truy vấn nhật ký theo tiêu chí lọc và phân trang. Được gọi từ audit-log.controller.js.
   async query(filters = {}) {
     const {
       maSach,
@@ -89,7 +93,7 @@ class AuditLogService {
       this.collection.distinct("HanhDong"),
     ]);
 
-    // Bổ sung thông tin tên sách, tên độc giả, tên nhân viên để hiển thị trực quan (Hình 28-29)
+    // Bổ sung thông tin tên sách, tên độc giả, tên nhân viên để hiển thị trực quan
     const sachCodes = [...new Set(items.map((i) => i.MaSach).filter(Boolean))];
     const dgCodes = [...new Set(items.map((i) => i.MaDocGia).filter(Boolean))];
     const nvCodes = [...new Set(items.map((i) => i.MaNV).filter(Boolean))];

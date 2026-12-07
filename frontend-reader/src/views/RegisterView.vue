@@ -1,3 +1,4 @@
+<!-- Màn hình Register được Vue Router hiển thị tại /register. -->
 <template>
   <div class="row justify-content-center py-3">
     <div class="col-md-7 col-lg-5">
@@ -86,6 +87,7 @@ const fieldErrors = reactive({
   confirmPassword: "",
 });
 
+// Kiểm tra các trường và hiển thị lỗi trước khi gửi biểu mẫu. Dùng trong RegisterView.
 function validateForm() {
   fieldErrors.Email = "";
   fieldErrors.MatKhau = "";
@@ -113,6 +115,7 @@ function validateForm() {
   return !fieldErrors.Email && !fieldErrors.MatKhau && !fieldErrors.confirmPassword;
 }
 
+// Kiểm tra và gửi biểu mẫu đăng ký độc giả. Dùng trong RegisterView.
 async function handleRegister() {
   errorMsg.value = "";
   successMsg.value = "";

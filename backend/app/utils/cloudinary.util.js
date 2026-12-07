@@ -2,6 +2,7 @@ const { v2: cloudinary } = require("cloudinary");
 const config = require("../config");
 const ApiError = require("../api-error");
 
+// Kiểm tra thông tin kết nối Cloudinary trước khi tải ảnh.
 function isCloudinaryConfigured() {
   return (
     config.cloudinary.cloudName &&
@@ -19,6 +20,7 @@ if (isCloudinaryConfigured()) {
   });
 }
 
+// Gửi buffer ảnh tới Cloudinary và lấy kết quả tải lên. Được gọi từ book.service.js, profile.service.js.
 async function uploadImageBuffer(buffer, folder = "quanlythuvien", mimetype = "image/jpeg") {
   if (!buffer) return null;
 

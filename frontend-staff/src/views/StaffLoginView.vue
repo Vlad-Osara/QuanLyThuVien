@@ -1,3 +1,4 @@
+<!-- Màn hình StaffLogin được Vue Router hiển thị tại /login. -->
 <template>
   <div class="lib-auth-backdrop my-2">
     <div class="row justify-content-center">
@@ -66,6 +67,7 @@ const loading = ref(false);
 const errorMsg = ref("");
 const form = reactive({ Email: "", MatKhau: "" });
 
+// Gửi biểu mẫu đăng nhập và xử lý kết quả xác thực. Dùng trong StaffLoginView.
 async function handleLogin() {
   errorMsg.value = "";
   loading.value = true;

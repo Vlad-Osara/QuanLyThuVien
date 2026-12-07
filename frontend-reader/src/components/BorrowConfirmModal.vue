@@ -1,3 +1,4 @@
+<!-- Bước xác nhận yêu cầu mượn do HomeView mở cho sách đang chọn. -->
 <template>
   <div v-if="book" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.6);">
     <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -106,11 +107,13 @@ const agreed = ref(false);
 const submitting = ref(false);
 const errorMsg = ref("");
 
+// Lấy tên độc giả để hiển thị ở bước xác nhận mượn. Dùng trong BorrowConfirmModal.
 const readerName = computed(() => {
   if (!props.user) return "";
   return `${props.user.HoLot || ""} ${props.user.Ten || ""}`.trim();
 });
 
+// Gửi yêu cầu mượn sách từ hộp thoại xác nhận. Dùng trong BorrowConfirmModal.
 async function submitBorrow() {
   errorMsg.value = "";
   submitting.value = true;

@@ -1,5 +1,6 @@
 const ApiError = require("../api-error");
 
+// Tạo middleware kiểm tra vai trò của người dùng đã xác thực. Được gọi từ audit-log.route.js, book.route.js, borrow.route.js, category.route.js, publisher.route.js, staff-application.route.js, statistics.route.js, user-admin.route.js, violation.route.js.
 function requireRoles(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {

@@ -1,3 +1,4 @@
+<!-- Hộp thoại ghi nhận mất hoặc hỏng sách được ManagerBorrowsView mở. -->
 <template>
   <div v-if="borrow" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.55);">
     <div class="modal-dialog modal-dialog-centered">
@@ -65,6 +66,7 @@ const ghiChu = ref("");
 const saving = ref(false);
 const errorMsg = ref("");
 
+// Đồng bộ dữ liệu hiển thị khi thông tin truyền vào hoặc trạng thái mở của hộp thoại thay đổi.
 watch(
   () => props.borrow,
   (val) => {
@@ -77,6 +79,7 @@ watch(
   }
 );
 
+// Gửi mức độ và thông tin mất hoặc hỏng của phiếu mượn. Dùng trong LossDamageModal.
 async function submitReport() {
   saving.value = true;
   errorMsg.value = "";

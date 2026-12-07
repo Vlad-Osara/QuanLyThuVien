@@ -2,6 +2,7 @@ const MongoDB = require("../utils/mongodb.util");
 const AuditLogService = require("../services/audit-log.service");
 const ApiError = require("../api-error");
 
+// Lấy danh sách nhật ký kiểm toán. Được gọi từ audit-log.route.js.
 exports.list = async (req, res) => {
   const { fromDate, toDate } = req.query;
   if (fromDate && toDate && new Date(fromDate) > new Date(toDate)) {

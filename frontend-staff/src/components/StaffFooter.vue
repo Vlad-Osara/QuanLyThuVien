@@ -1,3 +1,4 @@
+<!-- Chân trang dùng chung trong bố cục cổng nhân viên. -->
 <template>
   <footer class="lib-footer py-4 mt-5">
     <div class="container">

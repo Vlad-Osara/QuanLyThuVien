@@ -1,3 +1,4 @@
+<!-- Thẻ tóm tắt sách dùng trong HomeView, phát sự kiện xem chi tiết hoặc mượn. -->
 <template>
   <div class="lib-card h-100 d-flex flex-column p-3">
     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -63,6 +64,7 @@ defineProps({
 
 defineEmits(["view-detail", "borrow"]);
 
+// Định dạng giá sách để hiển thị trên thẻ sách. Dùng trong BookCard.
 function formatPrice(val) {
   return Number(val || 0).toLocaleString("vi-VN");
 }

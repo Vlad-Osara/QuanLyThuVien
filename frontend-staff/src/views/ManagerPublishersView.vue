@@ -1,3 +1,4 @@
+<!-- Màn hình ManagerPublishers được Vue Router hiển thị tại /manager/publishers. -->
 <template>
   <div>
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -88,31 +89,37 @@ const editingPub = ref(null);
 const toastMsg = ref("");
 const errorMsg = ref("");
 
+// Tải danh sách nhà xuất bản theo trạng thái đang chọn. Dùng trong ManagerPublishersView.
 async function fetchPublishers() {
   items.value = await publisherService.list({ q: q.value, deleted: showDeleted.value });
 }
 
+// Chuyển bộ lọc bản ghi xóa mềm và tải lại danh sách. Dùng trong ManagerPublishersView.
 function toggleDeleted(val) {
   showDeleted.value = val;
   fetchPublishers();
 }
 
+// Mở biểu mẫu ở chế độ thêm mới. Dùng trong ManagerPublishersView.
 function openCreate() {
   editingPub.value = null;
   modalVisible.value = true;
 }
 
+// Nạp mục đang chọn và mở biểu mẫu chỉnh sửa. Dùng trong ManagerPublishersView.
 function openEdit(p) {
   editingPub.value = p;
   modalVisible.value = true;
 }
 
+// Xử lý sự kiện lưu thành công từ biểu mẫu và tải lại danh sách. Dùng trong ManagerPublishersView.
 async function onSaved() {
   modalVisible.value = false;
   toastMsg.value = "Lưu thông tin nhà xuất bản thành công.";
   await fetchPublishers();
 }
 
+// Xác nhận rồi gửi yêu cầu xóa mềm nhà xuất bản đang chọn và tải lại danh sách.
 async function softDelete(p) {
   if (!window.confirm(`Xác nhận xóa mềm nhà xuất bản "${p.TenNXB}" (${p.MaNXB})?`)) return;
   errorMsg.value = "";
@@ -126,6 +133,7 @@ async function softDelete(p) {
   }
 }
 
+// Khôi phục nhà xuất bản đã xóa mềm. Dùng trong ManagerPublishersView.
 async function restorePub(p) {
   errorMsg.value = "";
   toastMsg.value = "";
@@ -138,5 +146,6 @@ async function restorePub(p) {
   }
 }
 
+// Khởi tạo màn hình khi Vue mount component. Tải danh sách nhà xuất bản theo trạng thái đang chọn.
 onMounted(fetchPublishers);
 </script>

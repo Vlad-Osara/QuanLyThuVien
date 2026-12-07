@@ -6,6 +6,7 @@ const { buildSignature, verifyWebhookSignature } = require("../app/utils/payos.u
 const { endOfDayAfterDays, addDays } = require("../app/utils/code-generator.util");
 const { BUSINESS_RULES } = require("../app/utils/constants");
 
+// Kiểm tra hồi quy cho trường hợp «Business rules match specification Table 1».
 test("Business rules match specification Table 1", () => {
   assert.equal(BUSINESS_RULES.MAX_ACTIVE_BORROWS, 3);
   assert.equal(BUSINESS_RULES.PICKUP_DEADLINE_DAYS, 3);
@@ -21,6 +22,7 @@ test("Business rules match specification Table 1", () => {
   assert.equal(BUSINESS_RULES.CATALOG_PURGE_DAYS, 30);
 });
 
+// Kiểm tra hồi quy cho trường hợp «endOfDayAfterDays computes end of 3rd day accurately».
 test("endOfDayAfterDays computes end of 3rd day accurately", () => {
   const base = new Date(2026, 10, 10, 9, 15, 0);
   const deadline = endOfDayAfterDays(base, 3);
@@ -32,12 +34,14 @@ test("endOfDayAfterDays computes end of 3rd day accurately", () => {
   assert.equal(deadline.getSeconds(), 59);
 });
 
+// Kiểm tra hồi quy cho trường hợp «addDays adds 14 days for standard borrow duration».
 test("addDays adds 14 days for standard borrow duration", () => {
   const start = new Date("2026-11-01T10:00:00.000Z");
   const due = addDays(start, 14);
   assert.equal(due.toISOString().slice(0, 10), "2026-11-15");
 });
 
+// Kiểm tra hồi quy cho trường hợp «PayOS webhook signature builder and verifier work consistently».
 test("PayOS webhook signature builder and verifier work consistently", () => {
   config.payos.clientId = "test_client";
   config.payos.apiKey = "test_api";

@@ -1,3 +1,4 @@
+<!-- Màn hình Home được Vue Router hiển thị. -->
 <template>
   <div>
     <!-- Hero Banner (Tone xanh dương, tham khảo Hình 42) -->
@@ -238,6 +239,7 @@ const pagination = reactive({
   totalPages: 1,
 });
 
+// Tải dữ liệu thể loại và nhà xuất bản cho danh mục độc giả. Dùng trong HomeView.
 async function fetchCatalogMeta() {
   try {
     const [pubs, cats] = await Promise.all([
@@ -251,6 +253,7 @@ async function fetchCatalogMeta() {
   }
 }
 
+// Tải một trang danh mục sách theo bộ lọc hiện tại. Dùng trong HomeView.
 async function fetchBooks(page = 1) {
   loading.value = true;
   try {
@@ -272,10 +275,12 @@ async function fetchBooks(page = 1) {
   }
 }
 
+// Áp dụng bộ lọc và quay về trang đầu. Dùng trong HomeView.
 function applyFilters() {
   fetchBooks(1);
 }
 
+// Xóa điều kiện lọc và tải lại dữ liệu. Dùng trong HomeView.
 function resetFilters() {
   filters.q = "";
   filters.maNXB = "";
@@ -285,6 +290,7 @@ function resetFilters() {
   fetchBooks(1);
 }
 
+// Mở bước xác nhận mượn cho sách vừa chọn. Dùng trong HomeView.
 function openBorrowModal(book) {
   selectedBookDetail.value = null;
   if (!authStore.isAuthenticated) {
@@ -294,12 +300,14 @@ function openBorrowModal(book) {
   selectedBorrowBook.value = book;
 }
 
+// Xử lý kết quả gửi yêu cầu mượn từ hộp thoại. Dùng trong HomeView.
 function onBorrowSubmitted(res) {
   selectedBorrowBook.value = null;
   toastMsg.value = `${res.message} Mã phiếu: ${res.borrow?.MaPhieuMuon}.`;
   fetchBooks(pagination.page);
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => {
   fetchCatalogMeta();
   fetchBooks(1);

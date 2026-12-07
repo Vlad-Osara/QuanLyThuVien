@@ -13,7 +13,9 @@ const AuditLogService = require("./audit-log.service");
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+// Tập trung xử lý nghiệp vụ và dữ liệu về quản trị tài khoản. Được dùng bởi user-admin.controller.js.
 class UserAdminService {
+  // Giữ các collection và phụ thuộc phục vụ quản trị tài khoản.
   constructor(client) {
     this.db = client.db();
     this.readerCol = this.db.collection(COLLECTIONS.DOCGIA);
@@ -24,6 +26,7 @@ class UserAdminService {
     this.auditService = new AuditLogService(client);
   }
 
+  // Chuẩn hóa bản ghi độc giả cho danh sách quản trị.
   normalizeReader(r) {
     return {
       MaTaiKhoan: r.MaDocGia,
@@ -45,6 +48,7 @@ class UserAdminService {
     };
   }
 
+  // Chuẩn hóa bản ghi nhân viên cho danh sách quản trị.
   normalizeStaff(s) {
     return {
       MaTaiKhoan: s.MaNV,
@@ -64,6 +68,7 @@ class UserAdminService {
     };
   }
 
+  // Lấy danh sách tài khoản theo bộ lọc và phân trang. Được gọi từ user-admin.controller.js.
   async listUsers({ q = "", role = "", status = "", deleted = false, page = 1, limit = 15 } = {}) {
     const showDeleted = deleted === true || deleted === "true";
     const [readers, staffs] = await Promise.all([
@@ -125,6 +130,7 @@ class UserAdminService {
     };
   }
 
+  // Tra cứu tài khoản đích trước thao tác quản trị.
   async findTarget(targetId) {
     if (targetId.startsWith("DG-")) {
       const doc = await this.readerCol.findOne({ MaDocGia: targetId }, { projection: { MatKhau: 0 } });
@@ -134,6 +140,7 @@ class UserAdminService {
     return doc ? { type: "NHANVIEN", doc } : null;
   }
 
+  // Áp dụng thao tác khóa hoặc mở khóa và lưu lý do. Được gọi từ user-admin.controller.js.
   async lockOrUnlock({ targetId, action, reason, adminMaNV }) {
     const cleanReason = (reason || "").trim();
     if (!cleanReason) {
@@ -234,6 +241,7 @@ class UserAdminService {
     return { message: `Đã mở khóa tài khoản (trạng thái: ${nextStatus}).` };
   }
 
+  // Tổng hợp vi phạm của độc giả cho luồng quản trị. Được gọi từ user-admin.controller.js.
   async getReaderViolationsForAdmin(maDocGia) {
     const reader = await this.readerCol.findOne(
       { MaDocGia: maDocGia },
@@ -249,6 +257,7 @@ class UserAdminService {
     return { reader: this.normalizeReader(reader), violations };
   }
 
+  // Đưa độc giả ra khỏi danh sách đen và cập nhật điểm tiêu cực. Được gọi từ user-admin.controller.js.
   async removeFromBlacklist({ maDocGia, diemTieuCucMoi = 0, lyDo, adminMaNV }) {
     const cleanReason = (lyDo || "").trim();
     const newPoints = Number(diemTieuCucMoi);
@@ -314,6 +323,7 @@ class UserAdminService {
     return this.normalizeReader(updated);
   }
 
+  // Đánh dấu xóa mềm tài khoản đích. Được gọi từ user-admin.controller.js.
   async softDeleteUser({ targetId, adminMaNV }) {
     const found = await this.findTarget(targetId);
     if (!found || found.doc.Deleted) {
@@ -388,6 +398,7 @@ class UserAdminService {
     return { message: "Đã xóa mềm tài khoản (có thể khôi phục trong 180 ngày)." };
   }
 
+  // Phục hồi tài khoản đã xóa mềm theo mã. Được gọi từ user-admin.controller.js.
   async restoreUser({ targetId, adminMaNV }) {
     const found = await this.findTarget(targetId);
     if (!found || !found.doc.Deleted) {

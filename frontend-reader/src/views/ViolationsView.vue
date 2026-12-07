@@ -1,3 +1,4 @@
+<!-- Màn hình Violations được Vue Router hiển thị tại /violations. -->
 <template>
   <div>
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
@@ -153,6 +154,7 @@ const summary = reactive({
 
 const pagination = reactive({ page: 1, totalPages: 1 });
 
+// Tải danh sách vi phạm theo trạng thái và số trang. Dùng trong ViolationsView.
 async function fetchViolations(page = 1) {
   loading.value = true;
   errorMsg.value = "";
@@ -177,6 +179,7 @@ async function fetchViolations(page = 1) {
   }
 }
 
+// Yêu cầu liên kết PayOS và mở hộp thoại thanh toán. Dùng trong ViolationsView.
 async function startPayOS(v) {
   payingId.value = v.MaViPham;
   errorMsg.value = "";
@@ -189,11 +192,13 @@ async function startPayOS(v) {
   }
 }
 
+// Tải lại vi phạm sau khi giao diện nhận sự kiện thanh toán. Dùng trong ViolationsView.
 async function refreshAfterPayment() {
   activePayment.value = null;
   await fetchViolations(pagination.page);
 }
 
+// Đổi mã loại vi phạm thành nhãn hiển thị. Dùng trong ViolationsView.
 function violationTypeLabel(t) {
   const map = {
     ChoQuaHan: "Quá hạn chờ nhận (>7 ngày)",
@@ -206,6 +211,7 @@ function violationTypeLabel(t) {
   return map[t] || t;
 }
 
+// Đổi mã trạng thái thanh toán thành nhãn hiển thị. Dùng trong ViolationsView.
 function paymentStatusLabel(s) {
   if (s === "ChuaThanhToan") return "Chưa thanh toán";
   if (s === "DaThanhToan") return "Đã thanh toán";
@@ -213,10 +219,12 @@ function paymentStatusLabel(s) {
   return s;
 }
 
+// Định dạng ngày giờ để hiển thị trên giao diện. Dùng trong ViolationsView.
 function formatDateTime(d) {
   return d ? new Date(d).toLocaleString("vi-VN") : "—";
 }
 
+// Khởi tạo dữ liệu hoặc tích hợp giao diện sau khi Vue mount component.
 onMounted(() => {
   if (route.query.payment === "success") {
     paymentBanner.value = `Giao dịch cho ${route.query.maViPham || "vi phạm"} đã được ghi nhận. Hệ thống cập nhật trạng thái ngay khi nhận webhook từ PayOS.`;

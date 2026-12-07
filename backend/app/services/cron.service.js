@@ -11,6 +11,7 @@ const { endOfDayAfterDays, addDays } = require("../utils/code-generator.util");
 const ViolationService = require("./violation.service");
 const AuditLogService = require("./audit-log.service");
 
+// Xử lý các phiếu đã quá hạn nhận trong tác vụ định kỳ.
 async function processExpiredPickups(client) {
   const db = client.db();
   const borrowCol = db.collection(COLLECTIONS.THEODOIMUONSACH);
@@ -24,6 +25,7 @@ async function processExpiredPickups(client) {
 
   const now = new Date();
   for (const borrow of waitingPickups) {
+    // Xác định ngày cơ sở để tính quá hạn từ đó hủy phiếu: Ngày duyệt > Ngày cập nhật > Ngày tạo
     const baseDate = borrow.NgayDuyet || borrow.UpdatedAt || borrow.CreatedAt;
     if (!baseDate) continue;
     const cancelCutoff = endOfDayAfterDays(baseDate, BUSINESS_RULES.PICKUP_EXPIRE_CANCEL_DAYS);
@@ -75,6 +77,7 @@ async function processExpiredPickups(client) {
   }
 }
 
+// Dọn các bản ghi xóa mềm đã hết thời gian lưu giữ.
 async function purgeSoftDeletedRecords(client) {
   const db = client.db();
   const now = new Date();
@@ -153,6 +156,7 @@ async function purgeSoftDeletedRecords(client) {
 
 let scheduledTask = null;
 
+// Đăng ký các tác vụ định kỳ sau khi kết nối MongoDB.
 function startScheduledJobs(client) {
   if (scheduledTask) return scheduledTask;
 

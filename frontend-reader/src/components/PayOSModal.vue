@@ -1,3 +1,4 @@
+<!-- Hộp thoại mã QR thanh toán do ViolationsView mở từ dữ liệu PayOS. -->
 <template>
   <div v-if="paymentData" class="modal fade show d-block" tabindex="-1" style="background: rgba(15, 23, 42, 0.6);">
     <div class="modal-dialog modal-dialog-centered">
@@ -58,6 +59,7 @@ defineEmits(["close", "refresh"]);
 
 const qrDataUrl = ref("");
 
+// Tạo lại mã QR khi dữ liệu thanh toán thay đổi.
 watch(
   () => props.paymentData,
   async (val) => {

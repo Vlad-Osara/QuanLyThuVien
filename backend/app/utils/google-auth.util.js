@@ -2,15 +2,16 @@ const { OAuth2Client } = require("google-auth-library");
 const config = require("../config");
 const ApiError = require("../api-error");
 
+// Kiểm tra đã có Google Client ID để xác minh đăng nhập hay chưa.
 function isGoogleConfigured() {
   return (
-    config.google.clientId &&
-    !config.google.clientId.startsWith("your_")
+    config.google.clientId && config.google.clientId.trim() !== ""
   );
 }
 
 const oauthClient = new OAuth2Client(config.google.clientId || undefined);
 
+// Xác minh ID token do Google cấp cho ứng dụng. Được gọi từ auth.service.js.
 async function verifyGoogleIdToken(idToken) {
   if (!idToken) {
     throw new ApiError(400, "Thiếu Google ID Token.");
